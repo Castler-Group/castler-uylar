@@ -16,12 +16,10 @@ type Status = "idle" | "sending" | "sent" | "error" | "invalid";
 export function LeadForm({
   houseCode,
   phone: officePhone,
-  tone = "light",
   autoFocus = false,
 }: {
   houseCode?: number;
   phone: string;
-  tone?: "light" | "dark";
   autoFocus?: boolean;
 }) {
   const t = useTranslations("lead");
@@ -33,7 +31,6 @@ export function LeadForm({
   const [status, setStatus] = useState<Status>("idle");
 
   const valid = name.trim().length >= 2 && phone.replace(/\D/g, "").length === 12;
-  const dark = tone === "dark";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,18 +54,18 @@ export function LeadForm({
   if (status === "sent") {
     return (
       <div className="flex flex-col items-start gap-3 py-4" role="status">
-        <span className="grid h-12 w-12 place-items-center bg-gold text-paper">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-gold-deep text-white">
           <CheckIcon className="h-6 w-6" />
         </span>
-        <p className={`font-display text-2xl ${dark ? "text-cream" : "text-ink"}`}>{t("successTitle")}</p>
-        <p className={dark ? "text-cream/70" : "text-ink-soft"}>{t("successText")}</p>
+        <p className="font-display mt-1 text-[28px] leading-tight text-ink">{t("successTitle")}</p>
+        <p className="text-ink-soft">{t("successText")}</p>
         <button
           type="button"
           onClick={() => {
             setStatus("idle");
             setComment("");
           }}
-          className={`mt-2 text-sm underline underline-offset-4 ${dark ? "text-cream/70" : "text-ink-soft"}`}
+          className="mt-2 text-sm font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
         >
           {t("again")}
         </button>
@@ -76,7 +73,7 @@ export function LeadForm({
     );
   }
 
-  const labelCls = `mb-1.5 block text-sm ${dark ? "text-cream/70" : "text-ink-soft"}`;
+  const labelCls = "mb-2 block text-[13.5px] font-semibold text-ink-soft";
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -135,7 +132,7 @@ export function LeadForm({
       />
 
       {(status === "invalid" || status === "error") && (
-        <p className="border-l-2 border-red-700 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">
           {status === "invalid" ? t("invalid") : t("error", { phone: officePhone })}
         </p>
       )}
@@ -143,11 +140,11 @@ export function LeadForm({
       <button
         type="submit"
         disabled={status === "sending"}
-        className={`btn mt-1 w-full py-4 ${dark ? "bg-gold text-paper hover:bg-gold-light" : "bg-ink text-paper hover:bg-gold"}`}
+        className="btn btn-gold mt-1 w-full py-4 text-[16px]"
       >
         {status === "sending" ? t("sending") : t("submit")}
       </button>
-      <p className={`text-xs ${dark ? "text-cream/50" : "text-ink-soft"}`}>{t("privacy")}</p>
+      <p className="text-center text-[12.5px] text-ink-soft">{t("privacy")}</p>
     </form>
   );
 }

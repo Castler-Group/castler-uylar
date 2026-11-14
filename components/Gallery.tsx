@@ -17,10 +17,13 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
 
   const go = useCallback((delta: number) => setIndex((i) => (i + delta + count) % count), [count]);
 
-  // Keep the active thumbnail in view as the visitor steps through.
+  // Keep the active thumbnail in view as the visitor steps through — moving
+  // only the strip itself, never the page.
   useEffect(() => {
-    const el = thumbs.current?.children[index] as HTMLElement | undefined;
-    el?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    const strip = thumbs.current;
+    const el = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !el) return;
+    strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
   }, [index]);
 
   useEffect(() => {
@@ -34,17 +37,13 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
   }, [open, go]);
 
   const arrowCls =
-    "grid h-12 w-12 place-items-center bg-paper text-ink transition hover:bg-ink hover:text-paper";
+    "pointer-events-auto grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink shadow-card backdrop-blur transition-colors hover:bg-ink hover:text-white";
 
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label={t("enlarge")}
-          className="absolute inset-0 cursor-zoom-in"
-        >
+      {/* data-protected="strict": no drag, no right-click or long-press menu. */}
+      <div data-protected="strict" className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-paper-2 shadow-card">
+        <button type="button" onClick={() => setOpen(true)} aria-label={t("enlarge")} className="absolute inset-0 cursor-zoom-in">
           <Image
             key={current.url}
             src={current.url}
@@ -60,26 +59,26 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
         </button>
         {count > 1 && (
           <>
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
-              <button type="button" onClick={() => go(-1)} aria-label={t("prev")} className={`pointer-events-auto ${arrowCls}`}>
+            <div className="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between md:inset-x-4">
+              <button type="button" onClick={() => go(-1)} aria-label={t("prev")} className={arrowCls}>
                 <ChevronLeftIcon />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label={t("next")} className={`pointer-events-auto ${arrowCls}`}>
+              <button type="button" onClick={() => go(1)} aria-label={t("next")} className={arrowCls}>
                 <ChevronRightIcon />
               </button>
             </div>
-            <span className="label-caps absolute bottom-0 left-0 bg-ink px-3 py-2 text-paper">
+            <span className="chip pointer-events-none absolute bottom-4 left-4 bg-ink/75 text-white backdrop-blur">
               {t("photoCount", { n: index + 1, total: count })}
             </span>
           </>
         )}
-        <span className="pointer-events-none absolute bottom-0 right-0 grid h-10 w-10 place-items-center bg-ink text-paper">
+        <span className="pointer-events-none absolute bottom-4 right-4 grid h-9 w-9 place-items-center rounded-full bg-ink/75 text-white backdrop-blur">
           <ExpandIcon className="h-4 w-4" />
         </span>
       </div>
 
       {count > 1 && (
-        <div ref={thumbs} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div ref={thumbs} data-protected className="no-scrollbar relative mt-3 flex gap-2.5 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button
               key={img.url}
@@ -87,8 +86,8 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
               onClick={() => setIndex(i)}
               aria-label={`${i + 1}`}
               aria-current={i === index}
-              className={`relative aspect-[4/3] w-24 shrink-0 overflow-hidden border-2 transition sm:w-28 ${
-                i === index ? "border-ink" : "border-transparent opacity-65 hover:opacity-100"
+              className={`relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[14px] transition sm:w-28 ${
+                i === index ? "ring-2 ring-ink ring-offset-2 ring-offset-canvas" : "opacity-60 hover:opacity-100"
               }`}
             >
               <Image src={img.url} alt={alts[i] ?? ""} fill sizes="112px" className="object-cover" style={{ objectPosition: img.position }} />
@@ -101,29 +100,25 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/95" />
           <Dialog.Content className="fixed inset-0 z-50 flex flex-col p-3 sm:p-6">
-            <div className="flex items-center justify-between text-cream">
-              <Dialog.Title className="label-caps">
-                {title} · {t("photoCount", { n: index + 1, total: count })}
+            <div className="flex items-center justify-between gap-4 text-cream">
+              <Dialog.Title className="truncate text-[15px] font-semibold">
+                {title} <span className="text-cream/55">· {t("photoCount", { n: index + 1, total: count })}</span>
               </Dialog.Title>
-              <Dialog.Close aria-label={t("close")} className="grid h-11 w-11 place-items-center border border-line-on-ink text-cream hover:border-cream">
+              <Dialog.Close
+                aria-label={t("close")}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-cream transition-colors hover:bg-white hover:text-ink"
+              >
                 <CloseIcon />
               </Dialog.Close>
             </div>
-            <div className="relative mt-3 flex-1">
-              <Image
-                src={current.url}
-                alt={alts[index] ?? title}
-                fill
-                sizes="100vw"
-                quality={85}
-                className="object-contain"
-              />
+            <div data-protected="strict" className="relative mt-3 flex-1">
+              <Image src={current.url} alt={alts[index] ?? title} fill sizes="100vw" className="object-contain" />
               {count > 1 && (
-                <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between">
-                  <button type="button" onClick={() => go(-1)} aria-label={t("prev")} className={`pointer-events-auto ${arrowCls}`}>
+                <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-2">
+                  <button type="button" onClick={() => go(-1)} aria-label={t("prev")} className={arrowCls}>
                     <ChevronLeftIcon />
                   </button>
-                  <button type="button" onClick={() => go(1)} aria-label={t("next")} className={`pointer-events-auto ${arrowCls}`}>
+                  <button type="button" onClick={() => go(1)} aria-label={t("next")} className={arrowCls}>
                     <ChevronRightIcon />
                   </button>
                 </div>

@@ -37,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   const latest = newest(houses.map((h) => h.updatedAt));
-  const photo = (url: string) => `${url}?w=1600`;
+  const photo = (url: string) => absoluteUrl(`${url}?w=1600`);
 
   return [
     ...entries((l) => `/${l}`, { lastModified: latest }),

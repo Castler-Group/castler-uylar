@@ -18,6 +18,7 @@ import {
 } from "@/lib/filters";
 import { formatNumber } from "@/lib/format";
 import type { HouseSummary } from "@/lib/houses";
+import { TIER_IDS, TIERS, type Tier } from "@/lib/tiers";
 import { STYLES, type Style } from "@/lib/vocab";
 import { HouseCard } from "./HouseCard";
 import { ChevronRightIcon, CloseIcon } from "./icons";
@@ -106,36 +107,67 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
 
   const active = hasActiveFilters(filters);
   const activeCount = [filters.sotix, filters.qavat, filters.eni, filters.xona, filters.uslub].filter(Boolean).length;
-  const reset = () => update({ sotix: undefined, qavat: undefined, eni: undefined, xona: undefined, uslub: undefined });
+  const reset = () =>
+    update({ daraja: undefined, sotix: undefined, qavat: undefined, eni: undefined, xona: undefined, uslub: undefined });
+
+  // Budget levels that have houses — the first thing to choose.
+  const tiers: { id: Tier | undefined; label: string; count: number }[] = [
+    { id: undefined, label: t("tierAll"), count: houses.length },
+    ...TIER_IDS.map((id) => ({ id, label: TIERS[id].label[locale], count: houses.filter((h) => h.tier === id).length })).filter(
+      (x) => x.count > 0,
+    ),
+  ];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+    <div>
+      {tiers.length > 2 && (
+        <div role="group" aria-label={t("tier")} className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
+          {tiers.map((x) => (
+            <button
+              key={x.id ?? "all"}
+              type="button"
+              aria-pressed={filters.daraja === x.id}
+              onClick={() => update({ daraja: x.id })}
+              className="tab-pill shrink-0"
+            >
+              {x.label} <small>{x.count}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
       {/* Filters — a column on desktop, a block above the results on phones */}
-      <aside className="self-start border border-line bg-paper lg:sticky lg:top-28">
-        <div className={`flex items-center justify-between bg-paper-2 px-5 py-4 lg:border-b lg:border-line ${open ? "border-b border-line" : ""}`}>
+      <aside className="card self-start lg:sticky lg:top-28">
+        <div className="flex items-center justify-between px-5 py-4 lg:pb-1 lg:pt-5">
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="label-caps flex items-center gap-2 text-ink lg:pointer-events-none"
+            className="flex items-center gap-2 text-[15px] font-bold text-ink lg:pointer-events-none"
           >
             <ChevronRightIcon className={`h-4 w-4 transition-transform lg:hidden ${open ? "rotate-90" : ""}`} />
             {t("title")}
-            {activeCount > 0 && <span className="bg-ink px-1.5 py-0.5 text-[10px] text-paper">{activeCount}</span>}
+            {activeCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-white">{activeCount}</span>
+            )}
           </button>
           {active && (
-            <button type="button" onClick={reset} className="label-caps inline-flex items-center gap-1.5 text-ink-soft hover:text-ink">
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-soft transition-colors hover:text-ink"
+            >
               <CloseIcon className="h-3.5 w-3.5" />
               {t("reset")}
             </button>
           )}
         </div>
-        <div className={`grid-cols-2 gap-x-4 gap-y-5 p-5 lg:grid lg:grid-cols-1 ${open ? "grid" : "hidden"}`}>
+        <div className={`grid-cols-2 gap-x-3 gap-y-4 px-5 pb-5 lg:grid lg:grid-cols-1 lg:pt-3 ${open ? "grid" : "hidden"}`}>
           {selects
             .filter((s) => !s.hidden)
             .map((s) => (
               <label key={s.key} className="block min-w-0">
-                <span className="label-caps mb-2 block text-ink-soft">{s.label}</span>
+                <span className="mb-2 block text-[13.5px] font-semibold text-ink-soft">{s.label}</span>
                 <select
                   className="field-select"
                   value={s.value}
@@ -155,14 +187,14 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
       </aside>
 
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-          <p className="text-ink-soft" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-[15px] font-semibold text-ink" aria-live="polite">
             {t("found", { count: results.length })}
           </p>
           <label className="flex items-center gap-3">
-            <span className="label-caps text-ink-soft">{t("sort")}</span>
+            <span className="text-[13.5px] font-semibold text-ink-soft">{t("sort")}</span>
             <select
-              className="field-select w-auto min-w-[160px] py-2"
+              className="field-select w-auto min-w-[170px] rounded-full py-2.5"
               value={filters.sort}
               onChange={(e) => update({ sort: e.target.value as SortKey })}
             >
@@ -176,18 +208,18 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
         </div>
 
         {results.length > 0 ? (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {results.map((h, i) => (
               <HouseCard key={h.code} house={h} priority={i < 2} />
             ))}
           </div>
         ) : (
-          <div className="mt-6 border border-line bg-paper-2 px-6 py-16 text-center">
-            <p className="font-display text-[34px] text-ink">{houses.length ? tc("emptyTitle") : tc("noHouses")}</p>
+          <div className="card mt-5 px-6 py-16 text-center">
+            <p className="font-display text-[30px] leading-tight text-ink md:text-[34px]">{houses.length ? tc("emptyTitle") : tc("noHouses")}</p>
             {houses.length > 0 && <p className="mx-auto mt-3 max-w-md text-ink-soft">{tc("emptyText")}</p>}
-            <div className="mt-8 flex justify-center gap-3">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               {active && (
-                <button type="button" onClick={reset} className="btn border border-ink text-ink hover:bg-ink hover:text-paper">
+                <button type="button" onClick={reset} className="btn btn-outline">
                   {t("reset")}
                 </button>
               )}
@@ -196,6 +228,7 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

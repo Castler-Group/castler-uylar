@@ -10,7 +10,7 @@
   },
   "nav": {
     "brand": "Tayyor loyihalar",
-    "catalog": "Katalog",
+    "catalog": "Barcha loyihalar",
     "how": "Qanday ishlaydi",
     "contact": "Aloqa",
     "call": "Qo'ng'iroq qilish",
@@ -30,12 +30,14 @@
     "specPlot": "Sotix",
     "specArea": "Maydon, m²",
     "specFloors": "Qavat",
-    "specBedrooms": "Yotoqxona"
+    "specBedrooms": "Yotoqxona",
+    "projectPrice": "Loyiha narxi",
+    "bedrooms": "{count} yotoqxona"
   },
   "home": {
-    "eyebrow": "{count} ta tayyor loyiha",
-    "title": "Yeringizga mos tayyor uy loyihasi",
-    "subtitle": "Castler arxitektorlari loyihalagan uylar. Yer maydoni va o'lchamiga qarab tanlang — qolganini biz bilan muhokama qilasiz.",
+    "eyebrow": "{count} ta tayyor loyiha · {year}-yildan beri",
+    "title": "<em>Orzuingizdagi uyni</em> byudjetingizga qarab tanlang",
+    "subtitle": "Castler arxitektorlari yillar davomida yaratgan uy konseptlari — rejasi, o'lchamlari va narxi bilan. Avval o'zingizga mos darajani tanlang.",
     "statProjects": "loyiha katalogda",
     "statSince": "yildan beri loyihalaymiz",
     "statArea": "m² loyihalangan maydon",
@@ -67,9 +69,9 @@
     "customTitle": "Mos loyiha topa olmadingizmi?",
     "customText": "Castler yeringiz, oilangiz va byudjetingiz uchun noldan individual loyiha tayyorlaydi. Raqamingizni qoldiring — bog'lanamiz.",
     "viewCatalog": "Katalogni ko'rish",
-    "finderTitle": "Loyiha qidirish",
+    "finderTitle": "Yeringizga mos loyihani toping",
     "categoriesEyebrow": "Turkumlar",
-    "categoriesTitle": "Ommabop turkumlar",
+    "categoriesTitle": "Boshqa belgilar bo'yicha",
     "guideEyebrow": "Maslahat",
     "guideTitle": "Uy loyihasini qanday tanlash kerak",
     "guide": [
@@ -85,7 +87,16 @@
         "title": "Xonalar va oila",
         "text": "Yotoqxona va sanuzellar sonini oilangiz a'zolariga qarab tanlang. Loyiha sahifasida har bir qavatdagi xonalar va ularning maydonini ko'rasiz."
       }
-    ]
+    ],
+    "tierPrompt": "Darajani tanlang",
+    "tierCount": "{count} ta loyiha",
+    "tierArea": "{from}–{to} m²",
+    "tierAreaOne": "{value} m²",
+    "tierAll": "Barchasini ko'rish · {count}",
+    "tierFrom": "Loyiha narxi {amount} so'mdan",
+    "finderEyebrow": "Yeringiz bo'yicha",
+    "finderText": "Yer maydoni, eni va qavatlar sonini tanlang — faqat sizning yeringizga sig'adigan uylarni ko'rsatamiz.",
+    "contactText": "Mos loyihani topdingizmi yoki o'zgartirish kiritmoqchimisiz — raqamingizni qoldiring, arxitektorimiz o'zi qo'ng'iroq qiladi."
   },
   "filters": {
     "plot": "Yer maydoni",
@@ -107,7 +118,9 @@
     "find": "Loyiha topish",
     "reset": "Tozalash",
     "found": "{count} ta loyiha",
-    "title": "Filtrlar"
+    "title": "Filtrlar",
+    "tier": "Daraja",
+    "tierAll": "Barchasi"
   },
   "catalog": {
     "eyebrow": "Katalog",
@@ -153,7 +166,10 @@
     "close": "Yopish",
     "details": "Batafsil",
     "kindLine": "{kind} loyihasi",
-    "faqTitle": "Ko'p beriladigan savollar"
+    "faqTitle": "Ko'p beriladigan savollar",
+    "discussShort": "Muhokama qilish",
+    "specsTitle": "Asosiy o'lchamlar",
+    "planProtected": "Rejalar himoyalangan. To'liq loyiha hujjatlari kelishuvdan so'ng topshiriladi."
   },
   "lead": {
     "titleHouse": "Loyihani muhokama qilish",
@@ -188,6 +204,7 @@
   "collection": {
     "count": "{count} ta loyiha",
     "otherTitle": "Boshqa turkumlar",
-    "allProjects": "Barcha loyihalar"
+    "allProjects": "Barcha loyihalar",
+    "tiersLabel": "Darajalar"
   }
 }

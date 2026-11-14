@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { deleteHouse, saveHouse } from "@/app/admin/actions";
+import { COMFORT_FROM_M2, PREMIUM_FROM_M2, TIER_IDS, TIERS } from "@/lib/tiers";
 import { STYLES } from "@/lib/vocab";
 import { FLOOR_CHOICES, type AdminHouseInput } from "@/lib/admin/types";
 import { CostsEditor } from "./CostsEditor";
@@ -12,6 +13,7 @@ import { FloorPlansEditor } from "./FloorPlansEditor";
 import { PhotoManager } from "./PhotoManager";
 
 const STYLE_OPTIONS = Object.entries(STYLES).map(([value, l]) => ({ value, label: l.uz }));
+const TIER_OPTIONS = TIER_IDS.map((value) => ({ value, label: TIERS[value].label.uz }));
 const FLOOR_OPTIONS = FLOOR_CHOICES.map((v) => ({ value: v, label: v }));
 
 export function HouseForm({ initial }: { initial: AdminHouseInput }) {
@@ -105,6 +107,19 @@ export function HouseForm({ initial }: { initial: AdminHouseInput }) {
             </Field>
             <Field label="Qavatlar soni" error={errors.floors}>
               <Select value={form.floors} onChange={(v) => set("floors", v)} options={FLOOR_OPTIONS} placeholder="Tanlang" error={errors.floors} />
+            </Field>
+            <Field
+              label="Daraja (byudjet)"
+              hint={`Bosh sahifadagi bo'lim. Avtomatik: ${PREMIUM_FROM_M2} m² dan — Premium, ${COMFORT_FROM_M2} m² dan — Komfort, kichigi — Hamyonbop`}
+              error={errors.tier}
+            >
+              <Select
+                value={form.tier}
+                onChange={(v) => set("tier", v as AdminHouseInput["tier"])}
+                options={TIER_OPTIONS}
+                placeholder="Avtomatik (maydon bo'yicha)"
+                error={errors.tier}
+              />
             </Field>
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2">

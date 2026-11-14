@@ -24,18 +24,18 @@ export function LeadDialog({
     <Dialog.Root>
       <Dialog.Trigger className={className}>{children}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/60" />
-        <Dialog.Content className="fixed inset-x-3 bottom-3 z-50 max-h-[calc(100dvh-24px)] overflow-y-auto border-t-4 border-gold bg-paper p-6 shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[460px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:p-8">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm" />
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 max-h-[calc(100dvh-24px)] overflow-y-auto rounded-t-[28px] bg-paper p-6 pb-8 shadow-lift sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[480px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px] sm:p-9">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
-              <Dialog.Title className="font-display text-[34px] leading-tight text-ink">{t("titleHouse")}</Dialog.Title>
-              <Dialog.Description className="mt-2 text-sm text-ink-soft">
+              <Dialog.Title className="font-display text-[30px] leading-tight text-ink sm:text-[34px]">{t("titleHouse")}</Dialog.Title>
+              <Dialog.Description className="mt-2 text-[15px] text-ink-soft">
                 {t("subtitleHouse", { house: houseTitle })}
               </Dialog.Description>
             </div>
             <Dialog.Close
               aria-label={t("close")}
-              className="grid h-10 w-10 shrink-0 place-items-center border border-line text-ink hover:border-ink"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper-2 text-ink transition-colors hover:bg-ink hover:text-white"
             >
               <CloseIcon />
             </Dialog.Close>

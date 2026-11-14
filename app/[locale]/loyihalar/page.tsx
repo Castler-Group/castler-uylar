@@ -46,10 +46,11 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
     getHouses(locale),
   ]);
   const summaries = houses.map(toSummary);
-  const categories = liveCollections(summaries);
+  // The budget levels are tabs inside the catalog; the rest are link chips.
+  const categories = liveCollections(summaries).filter((x) => x.collection.group !== "tier");
 
   const customLink = (
-    <Link href="/#aloqa" className="btn bg-ink text-paper hover:bg-gold">
+    <Link href="/#aloqa" className="btn btn-ink">
       {home("customEyebrow")} <ArrowRightIcon className="h-4 w-4" />
     </Link>
   );
@@ -66,29 +67,15 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
         ]}
       />
       <PageHeader crumbs={[{ label: nav("home"), href: "/" }, { label: t("eyebrow") }]} title={t("title")} />
-      <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 md:px-8 md:pt-12">
-        {categories.length > 0 && (
-          <nav aria-label={t("categories")} className="mb-10 flex flex-wrap items-center gap-2">
-            <span className="label-caps mr-2 text-ink-soft">{t("categories")}</span>
-            {categories.map(({ collection: c, houses: list }) => (
-              <Link
-                key={c.id}
-                href={collectionHref(c, locale)}
-                className="border border-line px-3 py-2 text-sm text-ink transition-colors hover:border-ink"
-              >
-                {c.short[locale]} <span className="text-ink-soft">· {list.length}</span>
-              </Link>
-            ))}
-          </nav>
-        )}
+      <div className="shell pb-20 pt-8 md:pb-28 md:pt-10">
         {/* The filters read the URL, which isn't known while the page is
             pre-built — until the browser takes over, show the full list so
             the page is never empty (and search engines see every house). */}
         <Suspense
           fallback={
-            <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
-              <div className="hidden h-[520px] border border-line bg-paper-2 lg:block" />
-              <div className="grid gap-6 pt-[61px] sm:grid-cols-2">
+            <div className="grid gap-6 pt-[74px] lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-10">
+              <div className="card hidden h-[480px] lg:block" />
+              <div className="grid gap-5 pt-[64px] sm:grid-cols-2">
                 {summaries.map((h) => (
                   <HouseCard key={h.code} house={h} />
                 ))}
@@ -98,6 +85,21 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
         >
           <Catalog houses={summaries} emptyAction={customLink} />
         </Suspense>
+
+        {categories.length > 0 && (
+          <nav aria-label={t("categories")} className="mt-16 border-t border-line pt-10">
+            <h2 className="font-display text-[28px] leading-tight text-ink md:text-[34px]">{t("categories")}</h2>
+            <ul className="mt-6 flex flex-wrap gap-2.5">
+              {categories.map(({ collection: c, houses: list }) => (
+                <li key={c.id}>
+                  <Link href={collectionHref(c, locale)} className="tab-pill">
+                    {c.title[locale]} <small>{list.length}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </>
   );

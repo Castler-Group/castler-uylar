@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { TopBar } from "@/components/TopBar";
+import { ImageGuard } from "@/components/ImageGuard";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
-import { preconnect } from "react-dom";
 import { Analytics } from "@/components/Analytics";
+import { fontVariables } from "../fonts";
 import "../globals.css";
-
-// Cyrillic subsets matter here: the site is fully bilingual (uz / ru).
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["500", "600"],
-});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -59,18 +50,16 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const messages = await getMessages();
-  // Every photo comes from Sanity's CDN — open that connection early.
-  preconnect("https://cdn.sanity.io");
 
   return (
-    <html lang={locale} className={`${inter.variable} ${cormorant.variable}`}>
+    <html lang={locale} className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider messages={messages}>
-          <TopBar />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
         </NextIntlClientProvider>
+        <ImageGuard />
         <Analytics />
       </body>
     </html>

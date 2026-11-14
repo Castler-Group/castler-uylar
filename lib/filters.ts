@@ -1,4 +1,5 @@
 import type { HouseSummary } from "./houses";
+import { isTier, type Tier } from "./tiers";
 import { STYLES, type Style } from "./vocab";
 
 // "Fits my plot" thresholds: a house shows up when it needs at most this
@@ -11,6 +12,8 @@ export const SORT_KEYS = ["new", "cheap", "expensive", "small", "large"] as cons
 export type SortKey = (typeof SORT_KEYS)[number];
 
 export interface Filters {
+  /** budget level: premium / comfort / budget */
+  daraja?: Tier;
   /** max sotix the house may need */
   sotix?: number;
   /** exact number of floors */
@@ -31,7 +34,9 @@ const num = (v: string | null) => {
 export function parseFilters(sp: URLSearchParams): Filters {
   const style = sp.get("uslub");
   const sort = sp.get("sort");
+  const tier = sp.get("daraja");
   return {
+    daraja: isTier(tier) ? tier : undefined,
     sotix: num(sp.get("sotix")),
     qavat: num(sp.get("qavat")),
     eni: num(sp.get("eni")),
@@ -43,6 +48,7 @@ export function parseFilters(sp: URLSearchParams): Filters {
 
 export function filtersToQuery(f: Filters): string {
   const sp = new URLSearchParams();
+  if (f.daraja) sp.set("daraja", f.daraja);
   if (f.sotix) sp.set("sotix", String(f.sotix));
   if (f.qavat) sp.set("qavat", String(f.qavat));
   if (f.eni) sp.set("eni", String(f.eni));
@@ -53,12 +59,13 @@ export function filtersToQuery(f: Filters): string {
 }
 
 export function hasActiveFilters(f: Filters): boolean {
-  return Boolean(f.sotix || f.qavat || f.eni || f.xona || f.uslub);
+  return Boolean(f.daraja || f.sotix || f.qavat || f.eni || f.xona || f.uslub);
 }
 
 export function applyFilters(houses: HouseSummary[], f: Filters): HouseSummary[] {
   const list = houses.filter(
     (h) =>
+      (!f.daraja || h.tier === f.daraja) &&
       (!f.sotix || h.plotSotix <= f.sotix) &&
       (!f.qavat || h.floors === f.qavat) &&
       // Unknown width can't be promised to fit, so it's left out once the

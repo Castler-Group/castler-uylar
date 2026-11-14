@@ -3,16 +3,22 @@
 /* Brand palette shared with castler.uz — sampled from the Castler logo
    files (ink = wordmark, gold = mark, cream = light wordmark). */
 :root {
-  --ink: #1a1d16;
-  --ink-2: #23261e;
-  --ink-soft: #6b6f61;
+  --ink: #15170f;
+  --ink-2: #1f2218;
+  --ink-soft: #666a5b;
   --gold: #9a8550;
-  --gold-light: #c2ab74;
-  --cream: #f2f0e9;
+  /* Gold dark enough for text and buttons on a light background. */
+  --gold-deep: #7c6936;
+  --gold-light: #cdb884;
+  --cream: #f4f0e6;
   --paper: #ffffff;
-  --paper-2: #f6f5f1;
-  --line: #e4e2db;
-  --line-on-ink: #3a3d32;
+  --paper-2: #f3f0e8;
+  /* The page itself: a warm off-white, so white cards lift off it. */
+  --canvas: #f9f7f2;
+  --line: #e7e3d9;
+  --line-on-ink: #35382d;
+  --shadow-card: 0 1px 2px rgb(21 23 15 / 0.04), 0 14px 34px -18px rgb(21 23 15 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(21 23 15 / 0.05), 0 28px 56px -24px rgb(21 23 15 / 0.32);
 }
 
 @theme inline {
@@ -20,32 +26,43 @@
   --color-ink-2: var(--ink-2);
   --color-ink-soft: var(--ink-soft);
   --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
   --color-gold-light: var(--gold-light);
   --color-cream: var(--cream);
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
+  --color-canvas: var(--canvas);
   --color-line: var(--line);
   --color-line-on-ink: var(--line-on-ink);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    /* No coloured flash over buttons, links and fields when tapped on a phone. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   html,
   body {
-    background: var(--paper);
+    background: var(--canvas);
     color: var(--ink);
   }
 
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: rgb(154 133 80 / 0.28);
   }
 
   button,
@@ -53,90 +70,256 @@
     cursor: pointer;
   }
 
+  /* Keyboard focus only — a thin gold ring that follows the element's shape. */
   :focus-visible {
     outline: 2px solid var(--gold);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  /* Fields show focus with a soft glow of their own (see .field-input). */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+
+  /* The browser's autofill paints fields solid blue or yellow — keep ours white. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--paper) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+
+  /* House photos and plans: can't be dragged out, long-pressed or picked up
+     by "Save image as…" — the picture never receives the click. The mark
+     itself is burned in on the server (app/media/[token]/route.ts). */
+  [data-protected] img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media print {
+    [data-protected] {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 /* Component classes live in the components layer so Tailwind utilities
-   (hidden, md:inline-flex, font-medium …) on the same element still win.
-   The whole site is deliberately square-cornered: no rounding anywhere. */
+   (hidden, md:inline-flex, font-medium …) on the same element still win. */
 @layer components {
-  /* Headlines — a classic serif (Cormorant Garamond has full Cyrillic). */
+  /* Headlines — a high-contrast display serif with full Cyrillic. */
   .font-display {
     font-family: var(--font-display);
     font-weight: 500;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.012em;
     font-variant-numeric: lining-nums;
   }
 
   /* Small uppercase labels — eyebrows, table headers, badges. */
   .label-caps {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
   }
 
-  /* Every button on the site: rectangular, uppercase, tracked. Colors come
-     from utilities on each use (bg-ink text-paper hover:bg-gold, …). */
+  /* Every button: a pill in sentence case. Colours come from a variant
+     below (.btn-gold …) or from utilities on each use. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.95rem 1.75rem;
-    font-size: 12.5px;
+    gap: 0.55rem;
+    padding: 0.9rem 1.6rem;
+    border-radius: 999px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    line-height: 1.25;
     white-space: nowrap;
-    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease,
+      box-shadow 250ms ease,
+      transform 150ms ease;
+  }
+  .btn:active {
+    transform: scale(0.98);
   }
   .btn:disabled {
     opacity: 0.6;
     cursor: default;
   }
 
+  /* The one button that asks for the sale. */
+  .btn-gold {
+    background: var(--gold-deep);
+    color: #fff;
+    box-shadow: 0 10px 24px -12px rgb(124 105 54 / 0.9);
+  }
+  .btn-gold:hover {
+    background: #6b5a2c;
+    box-shadow: 0 14px 28px -12px rgb(124 105 54 / 1);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-ink:hover {
+    background: #2c3023;
+  }
+  .btn-outline {
+    border: 1px solid #d5d0c2;
+    color: var(--ink);
+    background: transparent;
+  }
+  .btn-outline:hover {
+    border-color: var(--ink);
+    background: var(--paper);
+  }
+  /* On photos and dark sections. */
+  .btn-glass {
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+  .btn-glass:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+  }
+
+  /* Small rounded label on photos and next to titles. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* Text fields and selects share one look: white, softly rounded, and a
+     quiet gold glow instead of a hard box when focused. */
+  .field-input,
+  .field-select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background-color: var(--paper);
+    padding: 0.875rem 1rem;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    outline: none;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .field-input::placeholder {
+    color: #a5a799;
+  }
+  .field-input:hover,
+  .field-select:hover {
+    border-color: #cdc8b9;
+  }
+  .field-input:focus,
+  .field-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgb(154 133 80 / 0.16);
+  }
+
   /* Native <select> styled as a field: keeps the phone's own picker on
      mobile, which beats any custom dropdown for thumb use. */
   .field-select {
     appearance: none;
-    width: 100%;
-    border: 1px solid var(--line);
-    background-color: var(--paper);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6f61' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666a5b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.9rem center;
-    padding: 0.75rem 2.2rem 0.75rem 0.9rem;
-    font-size: 15px;
-    color: var(--ink);
-    transition: border-color 150ms ease;
-  }
-  .field-select:hover {
-    border-color: var(--ink-soft);
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+    text-overflow: ellipsis;
   }
   .field-select[data-active="true"] {
     border-color: var(--ink);
-    font-weight: 500;
+    font-weight: 600;
   }
 
-  .field-input {
+  /* White rounded surface: cards, panels, the forms. */
+  .card {
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Page width and side gutters, shared by every section. */
+  .shell {
+    margin-inline: auto;
     width: 100%;
+    max-width: 1320px;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Switch between budget levels (catalog, level pages). */
+  .tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--paper);
-    padding: 0.85rem 0.95rem;
-    font-size: 16px;
+    padding: 0.65rem 1.15rem;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--ink);
-    transition: border-color 150ms ease;
+    white-space: nowrap;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
   }
-  .field-input::placeholder {
-    color: #a3a698;
-  }
-  .field-input:focus {
-    outline: none;
+  .tab-pill:hover {
     border-color: var(--ink);
+  }
+  .tab-pill[aria-current="true"],
+  .tab-pill[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+  .tab-pill > small {
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.55;
   }
 
   .no-scrollbar {

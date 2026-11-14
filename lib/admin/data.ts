@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId } from "@/sanity/env";
+import { isTier } from "../tiers";
 import { COST_PARTS, LEVELS, ROOM_TYPES, STYLES } from "../vocab";
 import {
   FLOOR_CHOICES,
@@ -85,6 +86,7 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     isSample?: boolean;
     featured?: boolean;
     style?: AdminHouseInput["style"];
+    tier?: string;
     priceUzs?: number;
     oldPriceUzs?: number;
     plotSotix?: number;
@@ -99,7 +101,7 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     buildEstimate?: { _key: string; part?: string; customPart?: { uz?: string; ru?: string }; area?: number; costUsd?: number }[];
   } | null>(
     `*[_type == "housePlan" && _id == $id][0]{
-      _id, code, name, isSample, featured, style, priceUzs, oldPriceUzs, plotSotix, minPlotWidth, minPlotLength,
+      _id, code, name, isSample, featured, style, tier, priceUzs, oldPriceUzs, plotSotix, minPlotWidth, minPlotLength,
       totalArea, floors, description,
       "cover": cover${PHOTO}, "gallery": gallery[]${PHOTO},
       floorPlans[]{ _key, level, "plan": plan${PHOTO}, rooms[]{ _key, type, customName, area } },
@@ -119,6 +121,7 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     isSample: Boolean(d.isSample),
     featured: Boolean(d.featured),
     style: d.style ?? "",
+    tier: isTier(d.tier) ? d.tier : "",
     floors: str(d.floors),
     priceUzs: priceStr(d.priceUzs),
     oldPriceUzs: priceStr(d.oldPriceUzs),
@@ -218,6 +221,7 @@ export async function buildHouseDocument(
     e.oldPriceUzs = "Eski narx joriy narxdan katta bo'lishi kerak";
   }
   if (input.style && !(input.style in STYLES)) e.style = "Uslub noto'g'ri";
+  if (input.tier && !isTier(input.tier)) e.tier = "Daraja noto'g'ri";
 
   const photos = (input.photos ?? []).filter((p) => p?.assetId);
   if (photos.length === 0) e.photos = "Kamida bitta rasm yuklang";
@@ -292,6 +296,7 @@ export async function buildHouseDocument(
   if (name) doc.name = name;
   if (description) doc.description = description;
   if (input.style) doc.style = input.style;
+  if (input.tier) doc.tier = input.tier;
   if (oldPriceUzs != null) doc.oldPriceUzs = oldPriceUzs;
   if (minPlotWidth != null) doc.minPlotWidth = minPlotWidth;
   if (minPlotLength != null) doc.minPlotLength = minPlotLength;

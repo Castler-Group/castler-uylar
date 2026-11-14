@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     // lib/imageLoader.ts. Keeps Vercel's image-optimization quota out of it.
     loader: "custom",
     loaderFile: "./lib/imageLoader.ts",
+    // Pictures are never served wider than 1920px (app/media/[token]/route.ts).
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
   },
 };
 

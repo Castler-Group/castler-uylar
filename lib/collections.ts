@@ -6,12 +6,15 @@
  */
 import type { Locale } from "@/i18n/routing";
 import type { HouseSummary } from "./houses";
+import { TIERS, type Tier } from "./tiers";
 
 type L = { uz: string; ru: string };
 
 export interface Collection {
   id: string;
-  group: "floors" | "style" | "plot" | "feature";
+  group: "tier" | "floors" | "style" | "plot" | "feature";
+  /** Set on the three budget-level pages. */
+  tier?: Tier;
   slug: L;
   /** Page heading (H1) and link label. */
   title: L;
@@ -45,7 +48,46 @@ const plot = (n: number, ruWord: string): Collection => ({
   match: (h) => h.plotSotix <= n,
 });
 
+/** The three budget levels — the site's main way in (see lib/tiers.ts). */
+const tier = (id: Tier, slug: L, title: L, intro: L): Collection => ({
+  id: `tier-${id}`,
+  group: "tier",
+  tier: id,
+  slug,
+  title,
+  short: TIERS[id].label,
+  intro: { uz: [intro.uz, CLOSING.uz], ru: [intro.ru, CLOSING.ru] },
+  match: (h) => h.tier === id,
+});
+
 export const COLLECTIONS: Collection[] = [
+  tier(
+    "premium",
+    { uz: "premium-uy-loyihalari", ru: "proekty-domov-premium-klassa" },
+    { uz: "Premium uy loyihalari", ru: "Проекты домов премиум-класса" },
+    {
+      uz: "Premium — katta yer va katta oila uchun mo'ljallangan qarorgohlar: mehmonlar zonasi, basseyn, bir necha mashinali garaj va xizmat xonalari bilan. Bunday uylarni to'liq qurish byudjeti odatda $1 mln dan boshlanadi.",
+      ru: "Премиум — резиденции для большого участка и большой семьи: гостевая зона, бассейн, гараж на несколько машин и служебные помещения. Бюджет строительства таких домов под ключ обычно начинается от $1 млн.",
+    },
+  ),
+  tier(
+    "comfort",
+    { uz: "komfort-uy-loyihalari", ru: "proekty-domov-komfort-klassa" },
+    { uz: "Komfort darajasidagi uy loyihalari", ru: "Проекты домов комфорт-класса" },
+    {
+      uz: "Komfort — katta oila bemalol yashashi uchun keng, lekin ortiqcha hashamsiz uylar: alohida mehmonxona, bir necha yotoqxona va qulay reja.",
+      ru: "Комфорт — просторные дома для большой семьи без лишней роскоши: отдельная гостиная, несколько спален и удобная планировка.",
+    },
+  ),
+  tier(
+    "budget",
+    { uz: "hamyonbop-uy-loyihalari", ru: "proekty-nedorogih-domov" },
+    { uz: "Hamyonbop uy loyihalari", ru: "Проекты недорогих домов" },
+    {
+      uz: "Hamyonbop — qurilish xarajatini tejashga mo'ljallangan loyihalar: maydon oqilona taqsimlangan, shakli sodda, qurish oson.",
+      ru: "Доступные — проекты, рассчитанные на экономию при строительстве: рационально распределённая площадь, простая форма, несложное возведение.",
+    },
+  ),
   {
     id: "floors-1",
     group: "floors",
@@ -203,3 +245,8 @@ export function findCollection(slug: string): Collection | undefined {
 export const collectionPath = (c: Collection, locale: Locale) => `/${locale}/${c.slug[locale]}`;
 /** For next-intl's <Link>, which adds the locale prefix itself. */
 export const collectionHref = (c: Collection, locale: Locale) => `/${c.slug[locale]}`;
+
+/** The budget-level pages that have houses right now, in order: Premium, Komfort, Hamyonbop. */
+export function liveTiers(houses: HouseSummary[]) {
+  return liveCollections(houses).filter((x): x is typeof x & { collection: Collection & { tier: Tier } } => x.collection.group === "tier");
+}

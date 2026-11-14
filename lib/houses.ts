@@ -13,11 +13,14 @@ import {
   type Style,
 } from "./vocab";
 import { CARD_ASPECT, focusPosition } from "./focus";
+import { mediaUrl } from "./media";
+import { tierFor, type Tier } from "./tiers";
 import { DEFAULT_PHONE } from "./site";
 
 export { CARD_ASPECT, focusPosition };
 
 export interface Img {
+  /** "/media/<token>" — the watermarked copy; the original address never reaches the page. */
   url: string;
   width: number;
   height: number;
@@ -39,6 +42,8 @@ export interface HouseSummary {
   isSample: boolean;
   featured: boolean;
   style?: Style;
+  /** Budget level: the editor's choice, or worked out from the area. */
+  tier: Tier;
   priceUzs: number;
   oldPriceUzs?: number;
   plotSotix: number;
@@ -102,7 +107,7 @@ const IMG = /* groq */ `{
 }`;
 
 const HOUSE = /* groq */ `{
-  _updatedAt, code, name, isSample, featured, style, priceUzs, oldPriceUzs,
+  _updatedAt, code, name, isSample, featured, style, tier, priceUzs, oldPriceUzs,
   plotSotix, minPlotWidth, minPlotLength, totalArea, floors, description,
   "cover": cover${IMG},
   "gallery": gallery[]${IMG},
@@ -126,6 +131,7 @@ interface RawHouse {
   isSample?: boolean;
   featured?: boolean;
   style?: Style;
+  tier?: string;
   priceUzs: number;
   oldPriceUzs?: number;
   plotSotix: number;
@@ -161,7 +167,7 @@ function toImg(raw: RawImg | undefined | null): Img | undefined {
   }
 
   const focus = { x: fx, y: fy };
-  return { url, width, height, lqip: raw.lqip, focus, position: focusPosition({ width, height, focus }, CARD_ASPECT) };
+  return { url: mediaUrl(url), width, height, lqip: raw.lqip, focus, position: focusPosition({ width, height, focus }, CARD_ASPECT) };
 }
 
 function toHouse(raw: RawHouse, locale: Locale): House | undefined {
@@ -196,6 +202,7 @@ function toHouse(raw: RawHouse, locale: Locale): House | undefined {
     isSample: Boolean(raw.isSample),
     featured: Boolean(raw.featured),
     style: raw.style,
+    tier: tierFor(raw.tier, raw.totalArea),
     priceUzs: raw.priceUzs,
     oldPriceUzs: raw.oldPriceUzs && raw.oldPriceUzs > raw.priceUzs ? raw.oldPriceUzs : undefined,
     plotSotix: raw.plotSotix,
@@ -229,6 +236,7 @@ export function toSummary(h: House): HouseSummary {
     isSample: h.isSample,
     featured: h.featured,
     style: h.style,
+    tier: h.tier,
     priceUzs: h.priceUzs,
     oldPriceUzs: h.oldPriceUzs,
     plotSotix: h.plotSotix,

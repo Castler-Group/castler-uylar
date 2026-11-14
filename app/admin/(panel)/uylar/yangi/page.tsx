@@ -16,6 +16,7 @@ export default async function NewHousePage() {
     isSample: false,
     featured: false,
     style: "",
+    tier: "",
     floors: "",
     priceUzs: "",
     oldPriceUzs: "",

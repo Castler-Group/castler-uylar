@@ -27,6 +27,34 @@ Saving refreshes the public pages straight away.
 `/studio` (Sanity Studio, English, needs a Sanity account) edits the same
 data and stays available as a backup.
 
+## Budget levels (Premium / Komfort / Hamyonbop)
+
+The home page opens with three budget levels, and each has its own page
+(`/uz/premium-uy-loyihalari`, …). A house's level is the **Daraja** field in
+`/admin`. Left on "Avtomatik", the site works it out from the total area:
+1 000 m² and up is Premium, 600 m² and up is Komfort, anything smaller is
+Hamyonbop. The thresholds and the wording live in `lib/tiers.ts`.
+
+## Picture protection
+
+House photos and floor plans are never linked from Sanity directly. Every
+picture goes through `/media/<token>` (`app/media/[token]/route.ts`), which
+caps it at 1920px and burns a repeating Castler watermark into it, so a saved
+file, a dragged-out image and a screenshot all carry the mark. The token is
+the original address encrypted with `MEDIA_SECRET` (falls back to
+`ADMIN_SESSION_SECRET`); changing that secret changes every picture address.
+On the page itself pictures can't be dragged, and the gallery, the full-screen
+viewer and the plans have no right-click / long-press menu.
+
+A browser cannot stop someone taking a screenshot — the watermark is what
+makes the screenshot useless to a competitor. The Sanity dataset itself is
+still public (castler.uz reads it too), so someone who knows the project ID
+and the query language could still list the originals; closing that means
+making the dataset private and giving both sites a read token.
+
+To change how strong the mark is, edit the two `opacity` values in
+`watermarkTile()` in the route.
+
 ## Running locally
 
 ```bash
@@ -38,7 +66,8 @@ Port 3333 is already allowed in Sanity's CORS settings, so `/studio` works local
 `.env.local` needs: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`,
 `SANITY_API_TOKEN` (write access — used by /admin and the seed script),
 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ADMIN_PASSWORD`,
-`ADMIN_SESSION_SECRET`, and on the host `NEXT_PUBLIC_SITE_URL` (the final
+`ADMIN_SESSION_SECRET`, optionally `MEDIA_SECRET` (see Picture protection),
+and on the host `NEXT_PUBLIC_SITE_URL` (the final
 domain). Use a new, strong `ADMIN_PASSWORD` on the live site.
 
 ## Sample content

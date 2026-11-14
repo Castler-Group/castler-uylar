@@ -71,12 +71,9 @@ export function alternates(locale: Locale, path: (l: Locale) => string) {
   };
 }
 
-/** Sanity CDN crop around the focal point, for share previews and JSON-LD. */
+/** A watermarked JPEG crop around the focal point, for share previews and JSON-LD. */
 export function socialImage(img: { url: string; focus: { x: number; y: number } }, w = 1200, h = 630): string {
-  const url = new URL(img.url);
-  const params = { w: String(w), h: String(h), fit: "crop", crop: "focalpoint", "fp-x": img.focus.x.toFixed(3), "fp-y": img.focus.y.toFixed(3), auto: "format" };
-  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  return url.toString();
+  return absoluteUrl(`${img.url}?w=${w}&h=${h}&fx=${img.focus.x.toFixed(3)}&fy=${img.focus.y.toFixed(3)}&fm=jpg`);
 }
 
 // ---------- wording ----------

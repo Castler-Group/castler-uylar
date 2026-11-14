@@ -3,6 +3,7 @@
  * (validation + saving). Numbers stay as typed strings until saved, so a
  * half-typed "5," or "6 600 0" never fights the cursor.
  */
+import type { Tier } from "../tiers";
 import type { CostPart, Level, RoomType, Style } from "../vocab";
 
 export interface AdminPhoto {
@@ -50,6 +51,8 @@ export interface AdminHouseInput {
   isSample: boolean;
   featured: boolean;
   style: Style | "";
+  /** Budget level; "" = let the site work it out from the area. */
+  tier: Tier | "";
   floors: string;
   priceUzs: string;
   oldPriceUzs: string;

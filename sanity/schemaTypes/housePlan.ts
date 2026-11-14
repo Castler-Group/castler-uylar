@@ -75,6 +75,23 @@ export default defineType({
       options: { list: studioOptions(STYLES), layout: "radio", direction: "horizontal" },
     }),
     defineField({
+      name: "tier",
+      title: "Budget level",
+      type: "string",
+      group: "main",
+      description:
+        "Which section of the home page the house belongs to. Leave empty to let the site decide from the total area (1000 m² and up — Premium, 600 m² and up — Komfort, smaller — Hamyonbop).",
+      options: {
+        list: [
+          { title: "Premium", value: "premium" },
+          { title: "Komfort", value: "comfort" },
+          { title: "Hamyonbop", value: "budget" },
+        ],
+        layout: "radio",
+        direction: "horizontal",
+      },
+    }),
+    defineField({
       name: "priceUzs",
       title: "Price (so'm)",
       type: "number",
