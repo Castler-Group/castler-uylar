@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { PHOTOS_TEXT, photosPath } from "@/content/photos";
+import { PRIVACY_TEXT, privacyPath } from "@/content/privacy";
 import { collectionHref, liveCollections } from "@/lib/collections";
 import { telHref } from "@/lib/format";
 import { getHouses, getSettings, toSummary } from "@/lib/houses";
@@ -89,6 +90,7 @@ export async function Footer() {
       <div className="border-t border-line-on-ink">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-5 text-[13px] text-cream/45 md:px-8">
           <p>{t("rights", { year: new Date().getFullYear() })}</p>
+          <Link href={privacyPath(locale)} className="hover:text-gold-light">{PRIVACY_TEXT[locale].nav}</Link>
           <a href={`${MAIN_SITE_URL}/${locale}`} target="_blank" rel="noopener" className="hover:text-gold-light">
             {t("mainSite")} — castler.uz
           </a>

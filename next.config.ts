@@ -2,6 +2,7 @@ import { articles, articlePath } from "./content/blog";
 import { CALC_SLUG } from "./lib/browse";
 import { MATERIAL_KINDS, MATERIAL_SLUG } from "./content/materials";
 import { PHOTOS_SLUG } from "./content/photos";
+import { PRIVACY_SLUG } from "./content/privacy";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -44,7 +45,13 @@ const nextConfig: NextConfig = {
       destination: `/${locale}/${PHOTOS_SLUG[locale]}`,
       permanent: true,
     }));
-    return [...blog, ...calculator, ...materials, ...photos];
+    // The privacy policy: the same.
+    const privacy = (["uz", "ru"] as const).map((locale) => ({
+      source: `/${locale}/${PRIVACY_SLUG[locale === "uz" ? "ru" : "uz"]}`,
+      destination: `/${locale}/${PRIVACY_SLUG[locale]}`,
+      permanent: true,
+    }));
+    return [...blog, ...calculator, ...materials, ...photos, ...privacy];
   },
   images: {
     // Photos live on Sanity's CDN, which resizes on its own — see

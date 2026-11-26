@@ -3,6 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { CheckIcon } from "./icons";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { privacyPath } from "@/content/privacy";
 import { track } from "@/lib/track";
 
 /** "901234567" / "+998 90 123…" → "+998 90 123 45 67" as the visitor types. */
@@ -152,7 +155,15 @@ export function LeadForm({
       >
         {status === "sending" ? t("sending") : t("submit")}
       </button>
-      <p className={`text-xs ${dark ? "text-cream/50" : "text-ink-soft"}`}>{t("privacy")}</p>
+      <p className={`text-xs ${dark ? "text-cream/50" : "text-ink-soft"}`}>
+        {t.rich("privacy", {
+          link: (chunks) => (
+            <Link href={privacyPath(locale as Locale)} target="_blank" className="underline underline-offset-2 hover:text-gold">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
     </form>
   );
 }

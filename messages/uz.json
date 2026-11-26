@@ -179,7 +179,7 @@
     "successText": "Tez orada siz bilan bog'lanamiz.",
     "error": "Yuborib bo'lmadi. Qayta urinib ko'ring yoki qo'ng'iroq qiling: {phone}",
     "invalid": "Ismingiz va to'liq telefon raqamingizni kiriting.",
-    "privacy": "Raqamingiz faqat siz bilan bog'lanish uchun ishlatiladi.",
+    "privacy": "Yuborish orqali siz ma’lumotlaringiz <link>maxfiylik siyosati</link>ga muvofiq qayta ishlanishiga rozilik bildirasiz. Raqamingiz faqat siz bilan bog‘lanish uchun ishlatiladi.",
     "again": "Yana so'rov yuborish",
     "close": "Yopish"
   },
