@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = raw as Locale;
   const [meta, houses] = await Promise.all([getTranslations({ locale, namespace: "meta" }), getHouses(locale)]);
   const title = meta("catalogTitle", { count: houses.length });
-  const description = meta("catalogDescription");
+  const description = meta("catalogDescription", { count: houses.length });
   const cover = [...houses.filter((h) => h.featured), ...houses][0]?.cover;
   return pageMetadata(locale, (l) => `/${l}/loyihalar`, title, description, cover);
 }

@@ -12,7 +12,7 @@ import { articles, blogPath } from "@/content/blog";
 import { calcPath } from "@/lib/browse";
 import { collectionFacts, collectionFaq, comparisonRows } from "@/lib/collectionPage";
 import { collectionHref, findCollection, liveCollections } from "@/lib/collections";
-import { formatNumber } from "@/lib/format";
+import { formatMillions, formatNumber } from "@/lib/format";
 import { getHouses, getSettings, toSummary } from "@/lib/houses";
 import { pageMetadata, breadcrumbLd, faqLd, houseAlt, housePath, itemListLd } from "@/lib/seo";
 
@@ -42,8 +42,12 @@ export async function generateMetadata({
   if (!data || data.houses.length === 0) return {};
   const meta = await getTranslations({ locale, namespace: "meta" });
   const c = data.collection;
-  const title = c.metaTitle?.[locale] ?? meta("collectionTitle", { title: c.title[locale] });
-  const from = formatNumber(Math.min(...data.houses.map((h) => h.priceUzs)));
+  const lowest = Math.min(...data.houses.map((h) => h.priceUzs));
+  const from = formatNumber(lowest);
+  // A hand-written title may carry {count} and {from} (see lib/collections.ts).
+  const title = (c.metaTitle?.[locale] ?? meta("collectionTitle", { title: c.title[locale] }))
+    .replace("{count}", String(data.houses.length))
+    .replace("{from}", formatMillions(lowest, locale));
   const description = meta("collectionDescription", { title: c.title[locale], count: data.houses.length, from });
   return pageMetadata(locale, (l) => `/${l}/${c.slug[l]}`, title, description, data.houses[0].cover);
 }

@@ -11,6 +11,12 @@ export function formatNumber(n: number): string {
   return `${rounded < 0 ? "−" : ""}${grouped}${frac ? `,${frac}` : ""}`;
 }
 
+/** 4800000 → "4,8 mln" (uz) / "4,8 млн" (ru): short prices for page titles. Under a million, the full number. */
+export function formatMillions(n: number, locale: "uz" | "ru"): string {
+  if (n < 1_000_000) return formatNumber(n);
+  return `${formatNumber(Math.round(n / 100_000) / 10)} ${locale === "ru" ? "млн" : "mln"}`;
+}
+
 export function formatUsd(n: number): string {
   return `$${new Intl.NumberFormat("en-US").format(n)}`;
 }

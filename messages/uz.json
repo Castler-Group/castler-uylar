@@ -9,11 +9,11 @@
     "housesTitle": "Maqolaga mos tayyor loyihalar"
   },
   "meta": {
-    "title": "Tayyor uy loyihalari — narxlari, rejalari va rasmlari | Castler",
+    "title": "Castler — tayyor uy loyihalari narxlari, rejalari va rasmlari",
     "description": "Castler arxitektorlarining tayyor uy loyihalari: 1 va 2 qavatli, zamonaviy va neoklassik uylar. Rejalar, xonalar maydoni, narxlar va rasmlar.",
     "siteName": "Castler — tayyor uy loyihalari",
-    "catalogTitle": "Uy loyihalari katalogi — {count} ta tayyor loyiha | Castler",
-    "catalogDescription": "Barcha tayyor uy loyihalari va chizmalari bir joyda: yer maydoni (sotix), qavatlar soni, yer eni va uslub bo'yicha saralang. Narx, rejalar va rasmlar.",
+    "catalogTitle": "Uy loyihalari — {count} ta tayyor loyiha, narxlari va rejalari | Castler",
+    "catalogDescription": "Barcha uy loyihalari bir joyda: {count} ta tayyor loyiha, 1 va 2 qavatli. Yer maydoni (sotix), qavatlar soni, yer eni va uslub bo‘yicha saralang — narxi, rejalari va rasmlari bilan.",
     "collectionTitle": "{title} — narxlari va rejalari | Castler",
     "collectionDescription": "{title}: {count} ta tayyor loyiha, narxi {from} so'mdan. Rejalar, rasmlar va xonalar maydoni — Castler arxitektorlaridan."
   },
@@ -49,7 +49,7 @@
     "statSince": "yildan beri loyihalaymiz",
     "statArea": "m² loyihalangan maydon",
     "featuredTitle": "Tanlangan loyihalar",
-    "allProjects": "Barcha loyihalar",
+    "allProjects": "Barcha uy loyihalari",
     "howEyebrow": "Jarayon",
     "howTitle": "Qanday ishlaydi",
     "steps": [
@@ -75,7 +75,7 @@
     "customEyebrow": "Individual loyiha",
     "customTitle": "Mos loyiha topa olmadingizmi?",
     "customText": "Castler yeringiz, oilangiz va byudjetingiz uchun noldan individual loyiha tayyorlaydi. Raqamingizni qoldiring — bog'lanamiz.",
-    "viewCatalog": "Katalogni ko'rish",
+    "viewCatalog": "Barcha uy loyihalarini ko‘rish",
     "finderTitle": "Loyiha qidirish",
     "categoriesEyebrow": "Turkumlar",
     "categoriesTitle": "Ommabop turkumlar",
@@ -120,7 +120,7 @@
   },
   "catalog": {
     "eyebrow": "Katalog",
-    "title": "Tayyor uy loyihalari",
+    "title": "Uy loyihalari",
     "emptyTitle": "Bunday loyiha topilmadi",
     "emptyText": "Filtrlarni o'zgartirib ko'ring — yoki biz sizga individual loyiha tayyorlaymiz.",
     "noHouses": "Katalog tez orada to'ldiriladi.",
@@ -198,7 +198,7 @@
   "collection": {
     "count": "{count} ta loyiha",
     "otherTitle": "Boshqa turkumlar",
-    "allProjects": "Barcha loyihalar",
+    "allProjects": "Barcha uy loyihalari",
     "factProjects": "Loyihalar",
     "factPrice": "Loyiha narxi",
     "factPlot": "Yer maydoni",

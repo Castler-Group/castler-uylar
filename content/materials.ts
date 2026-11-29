@@ -19,9 +19,9 @@ export const materialPath = (kind: MaterialKind, locale: Locale) => `/${MATERIAL
 
 export const MATERIAL_PAGE: Record<MaterialKind, { title: L; description: L; h1: L; short: L; intro: L }> = {
   brick: {
-    title: { uz: "G‘isht kalkulyatori: 1 m² devorga nechta g‘isht | Castler", ru: "Калькулятор кирпича на дом и стену — расчёт онлайн | Castler" },
+    title: { uz: "G‘isht hisoblash kalkulyatori — uyga qancha g‘isht kerak | Castler", ru: "Калькулятор кирпича на дом и стену — расчёт онлайн | Castler" },
     description: {
-      uz: "Devor yoki uy uchun qancha g‘isht, sement va qum kerakligini hisoblang: 1 m² ga 51–204 dona, Namangan narxlarida so‘m va dollarda. Bepul.",
+      uz: "Uy yoki devor uchun qancha g‘isht, sement va qum kerakligini hisoblang: dona soni va narxi Namangan narxlarida, so‘m va dollarda. Bepul.",
       ru: "Сколько кирпича нужно на стену или дом: количество, цемент и песок для раствора, стоимость по ценам Намангана в сумах и долларах. Бесплатно.",
     },
     h1: { uz: "G‘isht hisoblash kalkulyatori", ru: "Калькулятор кирпича" },

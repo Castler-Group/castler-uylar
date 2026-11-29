@@ -68,7 +68,8 @@ export const COLLECTIONS: Collection[] = [
     // People search "1 qavatli uylar katalogi".
     h1: { uz: "1 qavatli uy loyihalari katalogi", ru: "Каталог проектов одноэтажных домов" },
     metaTitle: {
-      uz: "1 qavatli uylar katalogi — uy loyihalari va narxlari | Castler",
+      // {count} and {from} are filled in by the page: the number of houses and the lowest price.
+      uz: "1 qavatli uylar katalogi — {count} ta loyiha, {from} so‘mdan | Castler",
       ru: "Проекты одноэтажных домов — каталог, цены и планировки | Castler",
     },
     subject: { uz: "1 qavatli uy", ru: "одноэтажного дома" },
