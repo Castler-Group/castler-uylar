@@ -56,46 +56,52 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
           itemListLd(locale, summaries),
         ]}
       />
-      <div className="catalog-heading">
-        <PageHeader crumbs={[{ label: nav("home"), href: "/" }, { label: t("eyebrow") }]} />
-        <section className="mx-auto max-w-[1280px] px-4 py-10 md:px-8 md:py-11">
-          <p className="label-caps text-gold">{t("eyebrow")}</p>
-          <h1 className="mt-2 text-[clamp(2rem,4vw,2.65rem)] leading-tight font-black">{t("title")}</h1>
-          <p className="mt-2 text-sm text-ink-soft">{browse("catalogIntro")} <Link className="font-bold text-ink underline underline-offset-2" href="/browse/collections">{browse("collections")} →</Link></p>
-          <p className="mt-2 text-sm"><Link className="font-bold underline underline-offset-2" href="/#finder">{browse("describeMode")} →</Link></p>
-          {/* Every category page, one tap away — and a plain link for search engines to follow. */}
-          <nav aria-label={browse("collections")} className="mt-5 -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-            <ul className="flex gap-2 md:flex-wrap">
+      <PageHeader crumbs={[{ label: nav("home"), href: "/" }, { label: t("eyebrow") }]} />
+      <div className="bg-paper-2">
+        <div className="mx-auto max-w-[1280px] px-4 pt-7 pb-20 md:px-8 md:pt-9">
+          <h1 className="text-[clamp(2rem,4vw,2.65rem)] leading-tight font-black">{t("title")}</h1>
+          <p className="mt-1.5 mb-6 text-sm text-ink-soft">{browse("catalogIntro")}</p>
+          {/* The filters read the URL, which isn't known while the page is
+              pre-built — until the browser takes over, show the full list so
+              the page is never empty (and search engines see every house). */}
+          <Suspense
+            fallback={
+              <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
+                <div className="hidden lg:block" />
+                <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+                  {summaries.map((h) => (
+                    <HouseCard key={h.code} house={h} />
+                  ))}
+                </div>
+              </div>
+            }
+          >
+            <Catalog houses={summaries} emptyAction={customLink} />
+          </Suspense>
+
+          {/* Every category page, one tap away — and plain links for search engines to follow. */}
+          <nav aria-label={browse("collections")} className="mt-16 border-t border-line pt-8">
+            <h2 className="text-lg font-black">{browse("collections")}</h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
               {categories.map(({ collection: c, houses: list }) => (
-                <li key={c.id} className="shrink-0">
-                  <Link href={collectionHref(c, locale)} className="block rounded-full border border-line bg-paper px-3.5 py-2 text-sm whitespace-nowrap text-ink hover:border-ink">
+                <li key={c.id}>
+                  <Link href={collectionHref(c, locale)} className="block rounded-full bg-paper px-3.5 py-2 text-sm text-ink ring-1 ring-line hover:ring-ink">
                     {c.title[locale]} <span className="text-ink-soft">· {list.length}</span>
                   </Link>
                 </li>
               ))}
             </ul>
+            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <Link className="font-bold underline underline-offset-4" href="/browse/collections">
+                {browse("collections")} →
+              </Link>
+              <Link className="font-bold underline underline-offset-4" href="/#finder">
+                {browse("describeMode")} →
+              </Link>
+            </p>
           </nav>
-        </section>
+        </div>
       </div>
-      <div className="bg-paper-2"><div className="mx-auto max-w-[1280px] px-4 pb-20 pt-4 md:px-8">
-        {/* The filters read the URL, which isn't known while the page is
-            pre-built — until the browser takes over, show the full list so
-            the page is never empty (and search engines see every house). */}
-        <Suspense
-          fallback={
-            <div className="grid gap-6">
-              <div className="hidden h-40 rounded-xl border border-line bg-paper-2 lg:block" />
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-                {summaries.map((h) => (
-                  <HouseCard key={h.code} house={h} />
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <Catalog houses={summaries} emptyAction={customLink} />
-        </Suspense>
-      </div></div>
     </>
   );
 }
