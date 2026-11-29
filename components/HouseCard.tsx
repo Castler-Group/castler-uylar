@@ -9,7 +9,11 @@ import { STYLES } from "@/lib/vocab";
 import { ArrowRightIcon } from "./icons";
 import { IndividualSticker } from "./IndividualBadge";
 
-/** Catalog tile. Works in both server pages and the client-side Catalog. */
+/**
+ * Catalog tile. Works in both server pages and the client-side Catalog.
+ * Phones show two per row, so below `sm` the card is compact: price first, then
+ * the name and a short spec line. From `sm` up it is the full card.
+ */
 export function HouseCard({ house, priority = false }: { house: HouseSummary; priority?: boolean }) {
   const t = useTranslations("common");
   const th = useTranslations("house");
@@ -23,7 +27,7 @@ export function HouseCard({ house, priority = false }: { house: HouseSummary; pr
     house.bedrooms ? n(house.bedrooms) + " " + t("specBedrooms").toLowerCase() : null,
     t("floors", { count: house.floors, label: n(house.floors) }),
     `${n(house.plotSotix)} ${locale === "ru" ? "сот." : "sotix"}`,
-  ].filter(Boolean);
+  ].filter((s): s is string => Boolean(s));
 
   return (
     <Link
@@ -32,30 +36,30 @@ export function HouseCard({ house, priority = false }: { house: HouseSummary; pr
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">
         <Image src={house.cover.url} alt={houseAlt(house, locale, 1, house.cover.caption)} fill fetchPriority={priority ? "high" : "auto"} loading={priority ? "eager" : "lazy"}
-          sizes="(min-width: 1280px) 392px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, calc(100vw - 32px)"
+          sizes="(min-width: 1280px) 392px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, calc(50vw - 22px)"
           placeholder={house.cover.lqip ? "blur" : "empty"} blurDataURL={house.cover.lqip}
           style={{ objectPosition: house.cover.position }}
           className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.025]" />
-        {(house.isSample || house.individual) && <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center gap-2">
+        {(house.isSample || house.individual) && <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-center gap-2 sm:inset-x-3 sm:top-3">
           {house.isSample && <span className="rounded-sm bg-ink px-2 py-1 text-[10px] font-black tracking-wide text-white uppercase">
             {t("sample")}
           </span>}
-          {house.individual && <IndividualSticker label={browse("individualPlan")} className="ml-auto" />}
+          {house.individual && <IndividualSticker label={browse("individualPlan")} compact className="ml-auto" />}
         </div>}
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        {house.style && <p className="label-caps text-gold">{STYLES[house.style][locale]}</p>}
-        <h3 className="mt-1 text-xl leading-tight font-black">{title}</h3>
-        {house.name && <p className="mt-1 text-xs text-ink-soft">№ {house.code}</p>}
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 rounded border border-line bg-paper-2 px-3 py-2">
-          <span className="label-caps text-ink-soft">{browse("planPrice")}</span>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {house.style && <p className="label-caps hidden text-gold sm:block">{STYLES[house.style][locale]}</p>}
+        <h3 className="order-2 mt-1 line-clamp-2 text-[15px] leading-snug font-black sm:order-none sm:line-clamp-none sm:text-xl sm:leading-tight">{title}</h3>
+        {house.name && <p className="order-3 mt-0.5 text-[11px] text-ink-soft sm:order-none sm:mt-1 sm:text-xs">№ {house.code}</p>}
+        <div className="order-1 flex flex-wrap items-baseline justify-between gap-x-2 sm:order-none sm:mt-3 sm:rounded sm:border sm:border-line sm:bg-paper-2 sm:px-3 sm:py-2">
+          <span className="label-caps hidden text-ink-soft sm:inline">{browse("planPrice")}</span>
           <div className="flex flex-wrap items-baseline gap-x-2">
-            {house.oldPriceUzs && <span className="text-xs text-ink-soft line-through">{t("price", { amount: n(house.oldPriceUzs) })}</span>}
-            <strong>{t("price", { amount: n(house.priceUzs) })}</strong>
+            {house.oldPriceUzs && <span className="text-[11px] text-ink-soft line-through sm:text-xs">{t("price", { amount: n(house.oldPriceUzs) })}</span>}
+            <strong className="text-[16px] leading-tight sm:text-base">{t("price", { amount: n(house.priceUzs) })}</strong>
           </div>
         </div>
-        <p className="mt-3 text-sm text-ink-soft">{specs.join(" · ")}</p>
-        <span className="mt-auto flex justify-end pt-4 text-sm font-bold text-gold group-hover:underline">{th("details")} <ArrowRightIcon className="ml-2 h-4 w-4" /></span>
+        <p className="order-4 mt-2 text-[12px] leading-snug text-ink-soft sm:order-none sm:mt-3 sm:text-sm">{specs.map((s) => s.replace(/ /g, "\u00a0")).join(" · ")}</p>
+        <span className="mt-auto hidden justify-end pt-4 text-sm font-bold text-gold group-hover:underline sm:flex">{th("details")} <ArrowRightIcon className="ml-2 h-4 w-4" /></span>
       </div>
     </Link>
   );

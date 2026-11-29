@@ -21,13 +21,15 @@ export function SealIcon({ className = "", check }: { className?: string; check:
 }
 
 /** The sticker that sits on a plan's photo. */
-export function IndividualSticker({ label, className = "" }: { label: string; className?: string }) {
+export function IndividualSticker({ label, compact = false, className = "" }: { label: string; compact?: boolean; className?: string }) {
+  // compact: below `sm` only the seal shows (the card is too narrow for the words); screen readers still hear them.
   return (
     <span
-      className={`pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-gold py-1 pl-1 pr-3 text-[11px] font-black tracking-[0.06em] text-white uppercase shadow-[0_10px_22px_-10px_rgba(26,29,22,0.8)] ring-1 ring-white/50 ${className}`}
+      title={compact ? label : undefined}
+      className={`pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-gold py-1 pl-1 text-[11px] font-black tracking-[0.06em] text-white uppercase shadow-[0_10px_22px_-10px_rgba(26,29,22,0.8)] ring-1 ring-white/50 ${compact ? "pr-1 sm:pr-3" : "pr-3"} ${className}`}
     >
       <SealIcon className="h-5 w-5 text-white" check="var(--gold)" />
-      {label}
+      <span className={compact ? "sr-only sm:not-sr-only" : undefined}>{label}</span>
     </span>
   );
 }

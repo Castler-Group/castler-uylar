@@ -323,7 +323,7 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
           {similar.length > 0 && (
             <section className="mt-16 border-t border-line pt-12 md:mt-20">
               <SectionTitle title={t("similar")} />
-              <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3">
                 {similar.map((h) => (
                   <HouseCard key={h.code} house={toSummary(h)} />
                 ))}

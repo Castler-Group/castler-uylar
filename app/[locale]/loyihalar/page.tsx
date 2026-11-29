@@ -85,7 +85,7 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
           fallback={
             <div className="grid gap-6">
               <div className="hidden h-40 rounded-xl border border-line bg-paper-2 lg:block" />
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {summaries.map((h) => (
                   <HouseCard key={h.code} house={h} />
                 ))}

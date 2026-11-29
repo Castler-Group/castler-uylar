@@ -79,7 +79,7 @@ export default async function BlogArticlePage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5">
                 {main.houses.slice(0, 2).map((h) => (
                   <HouseCard key={h.code} house={h} />
                 ))}
