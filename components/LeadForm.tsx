@@ -6,14 +6,10 @@ import { CheckIcon } from "./icons";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { privacyPath } from "@/content/privacy";
+import { formatUzPhoneInput } from "@/lib/format";
 import { track } from "@/lib/track";
 
-/** "901234567" / "+998 90 123…" → "+998 90 123 45 67" as the visitor types. */
-function formatUzPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, "").replace(/^998/, "").slice(0, 9);
-  const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean);
-  return `+998 ${parts.join(" ")}`.trimEnd();
-}
+const formatUzPhone = formatUzPhoneInput;
 
 type Status = "idle" | "sending" | "sent" | "error" | "invalid";
 

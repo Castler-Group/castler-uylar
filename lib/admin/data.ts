@@ -64,7 +64,7 @@ export async function getAdminHouses(): Promise<AdminHouseRow[]> {
   const rows = await writeClient.fetch<
     (Omit<AdminHouseRow, "cover" | "name"> & { name?: { uz?: string }; cover?: RawPhoto })[]
   >(`*[_type == "housePlan"] | order(code desc){
-    "id": _id, code, name, priceUzs, totalArea, floors,
+    "id": _id, code, name, priceUzs, eskizPriceUzs, muhandislikPriceUzs, totalArea, floors,
     "isSample": coalesce(isSample, false), "featured": coalesce(featured, false), "individual": coalesce(individual, false),
     "cover": cover${PHOTO}
   }`);
@@ -88,6 +88,8 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     style?: AdminHouseInput["style"];
     priceUzs?: number;
     oldPriceUzs?: number;
+    eskizPriceUzs?: number;
+    muhandislikPriceUzs?: number;
     plotSotix?: number;
     minPlotWidth?: number;
     minPlotLength?: number;
@@ -100,7 +102,7 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     buildEstimate?: { _key: string; part?: string; customPart?: { uz?: string; ru?: string }; area?: number; costUsd?: number }[];
   } | null>(
     `*[_type == "housePlan" && _id == $id][0]{
-      _id, code, name, isSample, featured, individual, style, priceUzs, oldPriceUzs, plotSotix, minPlotWidth, minPlotLength,
+      _id, code, name, isSample, featured, individual, style, priceUzs, oldPriceUzs, eskizPriceUzs, muhandislikPriceUzs, plotSotix, minPlotWidth, minPlotLength,
       totalArea, floors, description,
       "cover": cover${PHOTO}, "gallery": gallery[]${PHOTO},
       floorPlans[]{ _key, level, "plan": plan${PHOTO}, rooms[]{ _key, type, customName, area } },
@@ -124,6 +126,8 @@ export async function getAdminHouse(id: string): Promise<AdminHouseInput | null>
     floors: str(d.floors),
     priceUzs: priceStr(d.priceUzs),
     oldPriceUzs: priceStr(d.oldPriceUzs),
+    eskizPriceUzs: priceStr(d.eskizPriceUzs),
+    muhandislikPriceUzs: priceStr(d.muhandislikPriceUzs),
     plotSotix: str(d.plotSotix),
     minPlotWidth: str(d.minPlotWidth),
     minPlotLength: str(d.minPlotLength),
@@ -210,6 +214,8 @@ export async function buildHouseDocument(
   const code = num("code", "Katalog raqami", { required: true, min: 1, integer: true });
   const priceUzs = num("priceUzs", "Narx", { required: true, min: 0, integer: true });
   const oldPriceUzs = num("oldPriceUzs", "Eski narx", { min: 0, integer: true });
+  const eskizPriceUzs = num("eskizPriceUzs", "Eskiz loyiha narxi", { min: 0, integer: true });
+  const muhandislikPriceUzs = num("muhandislikPriceUzs", "Muhandislik bilan loyiha narxi", { min: 0, integer: true });
   const plotSotix = num("plotSotix", "Yer maydoni", { required: true, min: 0.5 });
   const minPlotWidth = num("minPlotWidth", "Yer eni", { min: 1 });
   const minPlotLength = num("minPlotLength", "Yer bo'yi", { min: 1 });
@@ -296,6 +302,8 @@ export async function buildHouseDocument(
   if (description) doc.description = description;
   if (input.style) doc.style = input.style;
   if (oldPriceUzs != null) doc.oldPriceUzs = oldPriceUzs;
+  if (eskizPriceUzs) doc.eskizPriceUzs = eskizPriceUzs;
+  if (muhandislikPriceUzs) doc.muhandislikPriceUzs = muhandislikPriceUzs;
   if (minPlotWidth != null) doc.minPlotWidth = minPlotWidth;
   if (minPlotLength != null) doc.minPlotLength = minPlotLength;
   return { doc };

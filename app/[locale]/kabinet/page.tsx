@@ -9,10 +9,11 @@ import { ArrowRightIcon } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { currentCustomer, customerOrders, planDocuments, type PlanDocument } from "@/lib/account";
-import { prettyPhone, type Order } from "@/lib/accountRules";
+import { plansSections, prettyPhone, type Order } from "@/lib/accountRules";
 import { db } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
 import { getHouse, getSettings } from "@/lib/houses";
+import { PACKAGE_RANK, packageOf, type PackageId } from "@/lib/packages";
 import { housePath } from "@/lib/seo";
 
 /**
@@ -37,7 +38,7 @@ export default async function KabinetPage({ params }: Props) {
   const locale: Locale = raw;
   setRequestLocale(locale);
 
-  const [t, nav, settings, customer] = await Promise.all([getTranslations("account"), getTranslations("nav"), getSettings(locale), currentCustomer()]);
+  const [t, nav, pk, settings, customer] = await Promise.all([getTranslations("account"), getTranslations("nav"), getTranslations("packages"), getSettings(locale), currentCustomer()]);
   const header = <PageHeader title={t("title")} crumbs={[{ label: nav("home"), href: "/" }, { label: t("title") }]} />;
   const wrap = "mx-auto grid max-w-[960px] gap-8 px-4 py-10 md:px-8 md:py-14";
 
@@ -53,10 +54,19 @@ export default async function KabinetPage({ params }: Props) {
   }
 
   const orders = await customerOrders(customer);
-  const paid = orders.filter((o) => o.status === "paid" && o.house_code);
   const requests = orders.filter((o) => o.status !== "paid");
+  // One card per bought plan, with its biggest set (a later upgrade adds to an earlier purchase).
+  const paidByPlan = new Map<number, Order>();
+  for (const o of orders) {
+    if (o.status !== "paid" || !o.house_code) continue;
+    const prev = paidByPlan.get(o.house_code);
+    if (!prev || PACKAGE_RANK[packageOf(o.package)] > PACKAGE_RANK[packageOf(prev.package)]) paidByPlan.set(o.house_code, o);
+  }
   const bought = await Promise.all(
-    paid.map(async (order) => ({ order, house: await getHouse(order.house_code as number, locale), docs: await planDocuments(order.house_code as number) })),
+    [...paidByPlan.values()].map(async (order) => {
+      const code = order.house_code as number;
+      return { order, house: await getHouse(code, locale), folders: await planDocuments(code, plansSections(orders, code)) };
+    }),
   );
 
   return (
@@ -82,7 +92,7 @@ export default async function KabinetPage({ params }: Props) {
             </div>
           ) : (
             <ul className="mt-4 grid gap-4">
-              {bought.map(({ order, house, docs }) => (
+              {bought.map(({ order, house, folders }) => (
                 <li key={order.id} className="overflow-hidden rounded-xl border border-line bg-paper sm:grid sm:grid-cols-[220px_minmax(0,1fr)]">
                   <div className="relative aspect-[4/3] bg-paper-2 sm:aspect-auto">
                     {house && <Image src={house.cover.url} alt="" fill sizes="(min-width: 640px) 220px, 100vw" className="object-cover" />}
@@ -91,10 +101,10 @@ export default async function KabinetPage({ params }: Props) {
                     <div>
                       <p className="text-lg leading-tight font-black">{house?.name ?? order.house_name ?? `№ ${order.house_code}`}</p>
                       <p className="mt-1 text-sm text-ink-soft">
-                        № {order.house_code} · {t("boughtOn", { date: day(order.paid_at ?? order.created_at) })}
+                        № {order.house_code} · {pk(packageOf(order.package))} · {t("boughtOn", { date: day(order.paid_at ?? order.created_at) })}
                       </p>
                     </div>
-                    <Documents code={order.house_code as number} docs={docs} t={t} />
+                    <Documents code={order.house_code as number} folders={folders} t={t} label={(set) => pk(set)} />
                     {house && (
                       <Link href={housePath(house, locale)} className="w-fit text-sm font-bold text-gold underline-offset-4 hover:underline">
                         {t("openPlan")} →
@@ -112,7 +122,7 @@ export default async function KabinetPage({ params }: Props) {
             <h2 className="text-[clamp(1.4rem,3vw,1.8rem)] leading-tight font-black">{t("requestsTitle")}</h2>
             <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
               {requests.map((o) => (
-                <RequestRow key={o.id} order={o} t={t} />
+                <RequestRow key={o.id} order={o} t={t} setLabel={o.house_code ? pk(packageOf(o.package)) : null} />
               ))}
             </ul>
             <p className="mt-3 text-sm text-ink-soft">{t("requestsHint", { phone: settings.phone })}</p>
@@ -127,28 +137,40 @@ export default async function KabinetPage({ params }: Props) {
 
 type T = (key: string, values?: Record<string, string | number>) => string;
 
-function Documents({ code, docs, t }: { code: number; docs: PlanDocument[]; t: T }) {
-  if (docs.length === 0) return <p className="rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-soft">{t("docsPreparing")}</p>;
+/** The files of each set the customer has; a set with nothing uploaded yet says it is being prepared. */
+function Documents({ code, folders, t, label }: { code: number; folders: { set: PackageId; docs: PlanDocument[] }[]; t: T; label: (set: PackageId) => string }) {
+  const many = folders.length > 1;
   return (
-    <ul className="divide-y divide-line rounded-lg border border-line">
-      {docs.map((d) => (
-        <li key={d.name} className="flex items-center justify-between gap-3 px-3 py-2.5">
-          <span className="min-w-0 truncate text-sm font-bold" title={d.name}>
-            {d.name}
-            <span className="ml-2 font-normal text-ink-soft">{size(d.size)}</span>
-          </span>
-          {/* A plain link: the route checks the purchase, then hands over a 10-minute download address. */}
-          <a href={`/api/kabinet/fayl?code=${code}&f=${encodeURIComponent(d.name)}`} className="shrink-0 rounded-md bg-ink px-3 py-1.5 text-sm font-bold text-paper hover:bg-gold">
-            {t("download")}
-          </a>
-        </li>
+    <div className="grid gap-3">
+      {folders.map(({ set, docs }) => (
+        <div key={set}>
+          {many && <p className="mb-1.5 text-xs font-black tracking-wide text-ink-soft uppercase">{label(set)}</p>}
+          {docs.length === 0 ? (
+            <p className="rounded-lg bg-paper-2 px-3 py-2 text-sm text-ink-soft">{t("docsPreparing")}</p>
+          ) : (
+            <ul className="divide-y divide-line rounded-lg border border-line">
+              {docs.map((d) => (
+                <li key={d.name} className="flex items-center justify-between gap-3 px-3 py-2.5">
+                  <span className="min-w-0 truncate text-sm font-bold" title={d.name}>
+                    {d.name}
+                    <span className="ml-2 font-normal text-ink-soft">{size(d.size)}</span>
+                  </span>
+                  {/* A plain link: the route checks the purchase, then hands over a 10-minute download address. */}
+                  <a href={`/api/kabinet/fayl?code=${code}&s=${set}&f=${encodeURIComponent(d.name)}`} className="shrink-0 rounded-md bg-ink px-3 py-1.5 text-sm font-bold text-paper hover:bg-gold">
+                    {t("download")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
-function RequestRow({ order, t }: { order: Order; t: T }) {
-  const what = order.house_code ? `№ ${order.house_code}${order.house_name ? ` · ${order.house_name}` : ""}` : t("requestIndividual");
+function RequestRow({ order, t, setLabel }: { order: Order; t: T; setLabel: string | null }) {
+  const what = order.house_code ? `№ ${order.house_code}${order.house_name ? ` · ${order.house_name}` : ""}${setLabel ? ` · ${setLabel}` : ""}` : t("requestIndividual");
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
       <span className="min-w-0">

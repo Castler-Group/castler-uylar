@@ -2,7 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { db } from "./db";
-import { DOCS_BUCKET, LOGIN_MINUTES, ownsPlan, SESSION_COOKIE, SESSION_DAYS, type Order } from "./accountRules";
+import { DOCS_BUCKET, LOGIN_MINUTES, plansSections, SESSION_COOKIE, SESSION_DAYS, type Order } from "./accountRules";
+import { isPackage, PACKAGES, type PackageId } from "./packages";
 import { hashToken, loginCode, newToken, telegramLoginUrl } from "./accountTokens";
 
 /** Accounts and the cabinet on the server — see lib/accountRules.ts for how signing in works. */
@@ -19,7 +20,7 @@ export interface PlanDocument {
   size: number;
 }
 
-const ORDER_COLUMNS = "id, customer_id, phone, name, house_code, house_name, price_uzs, status, comment, source, locale, paid_at, created_at";
+const ORDER_COLUMNS = "id, customer_id, phone, name, house_code, house_name, price_uzs, package, contact_via, status, comment, source, locale, paid_at, created_at";
 
 /** A new one-time login: the token goes into the Telegram link, the code is shown on the page and in the bot. */
 export async function startLogin(locale: "uz" | "ru"): Promise<{ token: string; code: string; url: string } | null> {
@@ -131,11 +132,11 @@ export async function customerOrders(customer: Customer): Promise<Order[]> {
   return orders;
 }
 
-/** A plan's document set, as uploaded in the admin (Hujjatlar). */
-export async function planDocuments(code: number): Promise<PlanDocument[]> {
+/** One folder of a plan's documents (uploaded in the admin «Hujjatlar»): <plan>/<set>/<file>. */
+async function listFolder(code: number, set: PackageId): Promise<PlanDocument[]> {
   const service = db();
   if (!service) return [];
-  const { data, error } = await service.storage.from(DOCS_BUCKET).list(String(code), { limit: 100, sortBy: { column: "name", order: "asc" } });
+  const { data, error } = await service.storage.from(DOCS_BUCKET).list(`${code}/${set}`, { limit: 100, sortBy: { column: "name", order: "asc" } });
   if (error) {
     console.error("account: documents not listed:", error.message);
     return [];
@@ -145,12 +146,17 @@ export async function planDocuments(code: number): Promise<PlanDocument[]> {
     .map((f) => ({ name: f.name, size: Number((f.metadata as { size?: number } | null)?.size ?? 0) }));
 }
 
-/** A 10-minute download link — only for a plan this customer has bought. */
-export async function documentUrl(customer: Customer, code: number, name: string): Promise<string | null> {
+/** The documents of the given sets of a plan, set by set. */
+export async function planDocuments(code: number, sets: PackageId[]): Promise<{ set: PackageId; docs: PlanDocument[] }[]> {
+  return Promise.all(PACKAGES.filter((p) => sets.includes(p)).map(async (set) => ({ set, docs: await listFolder(code, set) })));
+}
+
+/** A 10-minute download link — only from a set (or a smaller one) of a plan this customer has bought. */
+export async function documentUrl(customer: Customer, code: number, set: string, name: string): Promise<string | null> {
   const service = db();
-  if (!service || name.includes("/") || name.startsWith(".")) return null;
-  if (!ownsPlan(await customerOrders(customer), code)) return null;
-  const { data, error } = await service.storage.from(DOCS_BUCKET).createSignedUrl(`${code}/${name}`, 600, { download: name });
+  if (!service || !isPackage(set) || name.includes("/") || name.startsWith(".")) return null;
+  if (!plansSections(await customerOrders(customer), code).includes(set)) return null;
+  const { data, error } = await service.storage.from(DOCS_BUCKET).createSignedUrl(`${code}/${set}/${name}`, 600, { download: name });
   if (error) {
     console.error("account: download link not made:", error.message);
     return null;

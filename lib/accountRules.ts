@@ -8,12 +8,14 @@
  * login confirmed; the waiting page turns it into a session cookie.
  */
 
+import { openSections, packageOf, type PackageId } from "./packages";
+
 export const SESSION_COOKIE = "uylar_sid";
 export const SESSION_DAYS = 180;
 /** How long a login link stays usable (getting to Telegram and back on a phone can take a while). */
 export const LOGIN_MINUTES = 30;
 export const BOT_USERNAME = "castler_salesbot";
-/** The plans' document sets: private, one folder per plan number. */
+/** The plans' document sets: private, <plan number>/<set>/<file> (set = eskiz | ishchi | muhandislik, lib/packages.ts). */
 export const DOCS_BUCKET = "uylar-hujjatlar";
 
 /** "+998 90 123 45 67", "998901234567", "901234567" → "+998901234567"; other countries kept as +<digits>; junk → null. */
@@ -46,6 +48,7 @@ export function safeFileName(name: string): string {
 }
 
 export type OrderStatus = "new" | "paid" | "cancelled";
+export type ContactVia = "call" | "telegram";
 
 export interface Order {
   id: string;
@@ -55,6 +58,9 @@ export interface Order {
   house_code: number | null;
   house_name: string | null;
   price_uzs: number | null;
+  /** Which document set; null on non-plan requests (and is read as Ishchi on a plan). */
+  package: PackageId | null;
+  contact_via: ContactVia | null;
   status: OrderStatus;
   comment: string | null;
   source: "site" | "admin";
@@ -66,3 +72,7 @@ export interface Order {
 /** May this customer download this plan's documents? Only with a paid order for it. */
 export const ownsPlan = (orders: Pick<Order, "house_code" | "status">[], code: number): boolean =>
   orders.some((o) => o.status === "paid" && o.house_code === code);
+
+/** The document folders of a plan this customer may open: those of the biggest set they paid for, and the smaller ones. */
+export const plansSections = (orders: Pick<Order, "house_code" | "status" | "package">[], code: number): PackageId[] =>
+  openSections(orders.filter((o) => o.status === "paid" && o.house_code === code).map((o) => packageOf(o.package)));

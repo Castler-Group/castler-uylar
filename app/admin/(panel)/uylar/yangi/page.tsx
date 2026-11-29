@@ -20,6 +20,8 @@ export default async function NewHousePage() {
     floors: "",
     priceUzs: "",
     oldPriceUzs: "",
+    eskizPriceUzs: "",
+    muhandislikPriceUzs: "",
     plotSotix: "",
     minPlotWidth: "",
     minPlotLength: "",

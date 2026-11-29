@@ -536,5 +536,70 @@
     "requestIndividual": "Individual loyiha",
     "requestsHint": "Jamoamiz siz bilan bog‘lanadi. Shoshilinch bo‘lsa: {phone}.",
     "help": "Savolingiz bo‘lsa, @castler_salesbot ga yozing yoki qo‘ng‘iroq qiling: {phone}."
+  },
+  "packages": {
+    "legend": "Hujjatlar to‘plami",
+    "popular": "Ko‘p tanlanadi",
+    "eskiz": "Eskiz loyiha",
+    "ishchi": "Ishchi loyiha",
+    "muhandislik": "Muhandislik bilan loyiha",
+    "eskizItems": [
+      "Barcha qavatlar rejasi o‘lchamlari bilan",
+      "Fasadlar va 3D-rasmlar",
+      "Xonalar ro‘yxati va maydonlari"
+    ],
+    "ishchiItems": [
+      "Eskiz loyihadagi hamma narsa",
+      "Qirqimlar va arxitektura tugunlari",
+      "Konstruktiv qism: poydevor, orayopma, tom",
+      "Materiallar spetsifikatsiyasi"
+    ],
+    "muhandislikItems": [
+      "Ishchi loyihadagi hamma narsa",
+      "Elektr, suv ta’minoti, kanalizatsiya, isitish",
+      "Uyni yeringizga moslab joylash"
+    ],
+    "addToCart": "Savatga",
+    "inCart": "Savatda",
+    "addToCartLabel": "№ {code} loyihani savatga qo‘shish",
+    "inCartLabel": "№ {code} savatda — savatni ochish",
+    "buy": "Loyihani sotib olish",
+    "noPrepay": "Saytda oldindan to‘lov shart emas: menejer qo‘ng‘iroq qilib, buyurtmani tasdiqlaydi va qanday to‘lashni aytadi.",
+    "question": "Savolingiz bormi?",
+    "call": "Qo‘ng‘iroq",
+    "chosen": "Tanlangan to‘plam"
+  },
+  "cart": {
+    "title": "Savat",
+    "metaDescription": "Tanlangan uy loyihalari va buyurtma berish.",
+    "headerLink": "Savat",
+    "headerLabel": "Savat: {count} ta loyiha",
+    "empty": "Savat hozircha bo‘sh.",
+    "emptyCta": "Katalogga o‘tish",
+    "package": "To‘plam",
+    "remove": "O‘chirish",
+    "total": "{count} ta loyiha uchun jami",
+    "checkout": "Buyurtmani rasmiylashtirish",
+    "signInHint": "Buyurtma shaxsiy kabinetingizda saqlanishi uchun kiring.",
+    "signIn": "Kirish",
+    "signedIn": "Kabinetga kirgansiz — buyurtma kabinetingizda ko‘rinadi.",
+    "name": "Ismingiz",
+    "phone": "Telefon",
+    "contactVia": "Siz bilan qanday bog‘lanaylik",
+    "viaCall": "Qo‘ng‘iroq qilish",
+    "viaTelegram": "Telegramda yozish",
+    "comment": "Izoh (ixtiyoriy)",
+    "commentPlaceholder": "Masalan: qulay vaqt, savollaringiz",
+    "submit": "{amount} so'mga buyurtma berish",
+    "sending": "Yuborilmoqda…",
+    "noPayment": "Hozir hech narsa to‘lash shart emas. To‘lov usulini menejer bilan kelishasiz.",
+    "invalid": "Ismingiz va telefon raqamingizni to‘liq kiriting.",
+    "error": "Yuborib bo‘lmadi. Qaytadan urinib ko‘ring yoki qo‘ng‘iroq qiling: {phone}",
+    "gone": "Bu loyiha endi katalogda yo‘q — savatdan olib tashlang.",
+    "doneTitle": "Buyurtmangiz qabul qilindi!",
+    "doneText": "Menejerimiz tez orada bog‘lanib, buyurtmani tasdiqlaydi va to‘lov usulini aytadi.",
+    "doneCabinet": "Buyurtma kabinetingizda ham ko‘rinadi.",
+    "openCabinet": "Kabinetni ochish",
+    "backToCatalog": "Katalogga qaytish"
   }
 }

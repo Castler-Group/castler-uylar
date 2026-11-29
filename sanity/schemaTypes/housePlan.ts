@@ -84,10 +84,10 @@ export default defineType({
     }),
     defineField({
       name: "priceUzs",
-      title: "Price (so'm)",
+      title: "Price — «Ishchi loyiha» (so'm)",
       type: "number",
       group: "main",
-      description: "Price of the design documents, in so'm.",
+      description: "The main price (the «Ishchi loyiha» set), shown in the catalogue.",
       validation: (Rule) => Rule.required().min(0),
     }),
     defineField({
@@ -102,6 +102,22 @@ export default defineType({
           if (old == null || price == null) return true;
           return old > price ? true : "The old price should be higher than the price.";
         }),
+    }),
+    defineField({
+      name: "eskizPriceUzs",
+      title: "«Eskiz loyiha» price (optional, so'm)",
+      type: "number",
+      group: "main",
+      description: "Leave empty: 60 % of the price above, rounded to 100 000.",
+      validation: (Rule) => Rule.min(0),
+    }),
+    defineField({
+      name: "muhandislikPriceUzs",
+      title: "«Muhandislik bilan loyiha» price (optional, so'm)",
+      type: "number",
+      group: "main",
+      description: "Leave empty: 150 % of the price above, rounded to 100 000.",
+      validation: (Rule) => Rule.min(0),
     }),
     defineField({
       name: "plotSotix",

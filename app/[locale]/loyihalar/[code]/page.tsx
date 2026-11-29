@@ -5,16 +5,16 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Gallery } from "@/components/Gallery";
 import { HouseCard } from "@/components/HouseCard";
 import { IndividualSticker, SealIcon } from "@/components/IndividualBadge";
-import { CheckIcon, PhoneIcon, TelegramIcon } from "@/components/icons";
-import { LeadDialog } from "@/components/LeadDialog";
-import { MobileActionBar } from "@/components/MobileActionBar";
+import { CheckIcon } from "@/components/icons";
+import { PackagePicker } from "@/components/PackagePicker";
 import { PlotCheck } from "@/components/PlotCheck";
 import { Link } from "@/i18n/navigation";
 import { browsePath } from "@/lib/browse";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader, SectionTitle } from "@/components/PageHeader";
 import { routing, type Locale } from "@/i18n/routing";
-import { formatNumber, formatUsd, telHref } from "@/lib/format";
+import { formatNumber, formatUsd } from "@/lib/format";
+import { DEFAULT_PACKAGE, packagePrices } from "@/lib/packages";
 import { getHouse, getHouses, getSettings, toSummary, type House } from "@/lib/houses";
 import { pageMetadata, breadcrumbLd, faqLd, houseAlt, planAlt, houseDescription, houseFaq, houseKind, houseMetaTitle, houseSlug, houseSummary, houseTitle, houseUrlPath, productLd } from "@/lib/seo";
 import { STYLES } from "@/lib/vocab";
@@ -74,10 +74,10 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
   if (!house) notFound();
   if (decodeURIComponent(code) !== houseSlug(house, locale)) permanentRedirect(houseUrlPath(house, locale));
 
-  const [t, common, home, nav, browse, settings, all] = await Promise.all([
+  const [t, common, pk, nav, browse, settings, all] = await Promise.all([
     getTranslations("house"),
     getTranslations("common"),
-    getTranslations("home"),
+    getTranslations("packages"),
     getTranslations("nav"),
     getTranslations("browse"),
     getSettings(locale),
@@ -97,6 +97,14 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
   const roomsTotal = Math.round(house.floorPlans.reduce((s, f) => s + f.total, 0) * 10) / 10;
   const costTotal = house.buildEstimate.reduce((s, c) => s + c.costUsd, 0);
   const faq = houseFaq(house, settings, locale);
+  const prices = packagePrices(house);
+  // One labelled line under the title: "5 sotix · 770 m² · 1 qavatli · 5 yotoqxona".
+  const quick = [
+    t("sotix", { value: fmt(house.plotSotix) }),
+    t("m2", { value: fmt(house.totalArea) }),
+    common("floors", { count: house.floors, label: fmt(house.floors) }),
+    house.bedrooms ? `${fmt(house.bedrooms)} ${common("specBedrooms").toLowerCase()}` : null,
+  ].filter((x): x is string => Boolean(x));
 
   const specs = [
     { label: t("specPlot"), value: t("sotix", { value: fmt(house.plotSotix) }) },
@@ -151,47 +159,14 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
               {house.floorPlans.length > 0 && <a href="#floor-plans" className="btn mt-3 border border-line bg-paper hover:border-gold">{browse("photoShortcut")} ↓</a>}
             </div>
 
+            {/* Selling first: what it is, the three sets, the price, the cart. Everything else is further down. */}
             <aside className="min-w-0">
-              <h1 className="font-display text-[clamp(1.65rem,2.25vw,2.1rem)] leading-[1.1]">{houseTitle(summary, locale)}</h1>
-              <p className="my-3 text-xs text-ink-soft">№ {house.code} · {kind} · {fmt(house.totalArea)} m²</p>
-              <div className="mb-5 flex flex-wrap gap-1.5">
-                {specs.slice(0, 5).map(({ label, value }) => <span key={label} className="rounded-sm border border-line bg-[#e9e4d9] px-2 py-1 text-xs font-bold">{label} · {value}</span>)}
-              </div>
-              {house.individual && <div className="mb-4 flex gap-3 rounded-md border border-gold/40 bg-gold/10 p-3.5">
-                <SealIcon className="mt-0.5 h-7 w-7 shrink-0 text-gold" check="#fff" />
-                <div>
-                  <p className="font-bold">{browse("individualTitle")}</p>
-                  <p className="mt-0.5 text-sm text-ink-soft">{browse("individualText")}</p>
-                </div>
-              </div>}
-              {house.isSample && <p className="mb-3 rounded-md border border-gold/30 bg-gold/10 p-3 text-sm">{t("sampleNotice")}</p>}
-              <div className="space-y-3.5 border-t border-dashed border-line pt-3.5">
-                <a href="#build-cost" className="block rounded-sm border border-[#d5cfc2] bg-[#e5e1d7] p-3.5 hover:border-gold">
-                  <span className="label-caps block text-ink-soft">{browse("cost")}</span>
-                  <span className="flex justify-between gap-2"><span className="font-display text-lg">{costTotal > 0 ? formatUsd(costTotal) : browse("calculate")}</span><span aria-hidden="true">↓</span></span>
-                </a>
-                {house.minPlotWidth && house.minPlotLength ? (
-                  <PlotCheck width={house.minPlotWidth} length={house.minPlotLength} area={house.plotSotix * 100} />
-                ) : house.minPlotWidth ? (
-                  <a href="#full-specs" className="block rounded-md border border-line bg-[#e9e4d9] p-3.5 font-display text-lg hover:border-gold">{browse("plotCheck")} ↓</a>
-                ) : null}
-                <div id="project-package" className="rounded-lg border border-line bg-paper p-4 md:p-5">
-                  <p className="label-caps text-gold">{browse("planPrice")}</p>
-                  {settings.included.length > 0 && <details className="mt-3 rounded-md border border-gold/40 bg-paper-2 p-3">
-                    <summary className="cursor-pointer text-sm font-bold">{home("includedTitle")}</summary>
-                    <ul className="mt-2 space-y-1 text-sm text-ink-soft">{settings.included.map((item) => <li key={item}>✓ {item}</li>)}</ul>
-                  </details>}
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
-                    <p className="font-display text-3xl">{common("price", { amount: fmt(house.priceUzs) })}</p>
-                    {house.oldPriceUzs && <p className="text-sm text-ink-soft line-through">{common("price", { amount: fmt(house.oldPriceUzs) })}</p>}
-                  </div>
-                  <p className="mt-1 text-sm text-ink-soft">{t("priceNote")}</p>
-                  <LeadDialog houseCode={house.code} houseTitle={title} phone={settings.phone} className="btn mt-4 w-full bg-gold text-paper hover:bg-ink">{t("discuss")}</LeadDialog>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <a href={telHref(settings.phone)} className="btn flex-1 border border-line px-3"><PhoneIcon className="h-4 w-4" /> {t("call")}</a>
-                    {settings.telegram && <a href={`https://t.me/${settings.telegram}`} className="btn flex-1 border border-line px-3"><TelegramIcon className="h-4 w-4" /> Telegram</a>}
-                  </div>
-                </div>
+              <h1 className="font-display text-[clamp(1.5rem,2vw,1.85rem)] leading-[1.15]">{houseTitle(summary, locale)}</h1>
+              <p className="mt-2 text-sm text-ink-soft">№ {house.code} · {kind}</p>
+              <p className="mt-1 text-sm font-bold">{quick.join(" · ")}</p>
+              {house.isSample && <p className="mt-3 rounded-md border border-gold/30 bg-gold/10 p-3 text-sm">{t("sampleNotice")}</p>}
+              <div className="mt-5 border-t border-dashed border-line pt-4">
+                <PackagePicker code={house.code} prices={prices} phone={settings.phone} telegram={settings.telegram} />
               </div>
             </aside>
           </div>
@@ -205,7 +180,7 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
               { href: "build-cost", label: browse("cost") },
               { href: "project-faq", label: browse("faq") },
             ].map(({ href, label }) => <a key={href} href={`#${href}`} className="shrink-0 whitespace-nowrap rounded-md px-3 py-3 text-[13px] font-bold hover:bg-paper-2 active:bg-paper-2 sm:text-sm md:py-2">{label}</a>)}
-            <a href="#project-package" className="ml-auto hidden shrink-0 rounded-md bg-gold px-3 py-2 text-xs font-bold text-white sm:text-sm md:block">{t("discuss")}</a>
+            <a href="#project-package" className="ml-auto hidden shrink-0 rounded-md bg-gold px-3 py-2 text-xs font-bold text-white sm:text-sm md:block">{pk("buy")}</a>
           </nav>
 
           <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
@@ -216,6 +191,13 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
 
           <section className="mt-10 rounded-lg border border-line bg-paper p-5 md:p-7">
             <SectionTitle title={t("about")} />
+            {house.individual && <div className="mt-4 flex max-w-3xl gap-3 rounded-md border border-gold/40 bg-gold/10 p-3.5">
+              <SealIcon className="mt-0.5 h-7 w-7 shrink-0 text-gold" check="#fff" />
+              <div>
+                <p className="font-bold">{browse("individualTitle")}</p>
+                <p className="mt-0.5 text-sm text-ink-soft">{browse("individualText")}</p>
+              </div>
+            </div>}
             <div className="mt-4 max-w-3xl space-y-3 leading-relaxed">
               {house.description && <p className="whitespace-pre-line">{house.description}</p>}
               <p className="text-ink-soft">{houseSummary(summary, locale)}</p>
@@ -237,6 +219,11 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
             <dl className="mt-5 grid gap-x-8 md:grid-cols-2">
               {specs.map(({ label, value }) => <div key={label} className="flex justify-between gap-4 border-b border-line py-3"><dt>{label}</dt><dd className="text-right font-bold">{value}</dd></div>)}
             </dl>
+            {house.minPlotWidth && house.minPlotLength ? (
+              <div className="mt-6 max-w-md">
+                <PlotCheck width={house.minPlotWidth} length={house.minPlotLength} area={house.plotSotix * 100} />
+              </div>
+            ) : null}
           </section>
 
           <section id="modifications" className="mt-12 rounded-lg border border-line bg-[#e9e4d9] p-5 md:p-7">
@@ -289,19 +276,27 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
             </section>
           )}
 
-          {settings.included.length > 0 && (
-            <section id="included" className="mt-12 rounded-lg border border-line bg-paper p-5 md:p-7">
-              <SectionTitle eyebrow={home("includedEyebrow")} title={home("includedTitle")} />
-              <ul className="mt-8 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
-                {settings.included.map((item) => (
-                  <li key={item} className="flex gap-3 border-b border-line py-3.5 text-ink">
-                    <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {/* What each set holds, side by side (the same lists as the picker at the top). */}
+          <section id="included" className="mt-12 rounded-lg border border-line bg-paper p-5 md:p-7">
+            <SectionTitle title={pk("legend")} />
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {prices.map((p) => (
+                <div key={p.id} className={`rounded-lg p-4 ${p.id === DEFAULT_PACKAGE ? "border-2 border-ink" : "border border-line"}`}>
+                  <p className="font-black">{pk(p.id)}</p>
+                  <p className="mt-1 font-display text-2xl tabular-nums">{common("price", { amount: fmt(p.price) })}</p>
+                  <ul className="mt-3 grid gap-1.5 text-sm">
+                    {(pk.raw(`${p.id}Items`) as string[]).map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-ink-soft">{t("priceNote")}</p>
+          </section>
 
           <section id="project-faq" className="mt-12 rounded-lg border border-line bg-paper p-5 md:p-7">
             <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
@@ -332,15 +327,7 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
           )}
         </div>
       </div>
-      <MobileActionBar
-        label={browse("planPrice")}
-        price={common("price", { amount: fmt(house.priceUzs) })}
-        phone={settings.phone}
-        callLabel={t("call")}
-        requestLabel={nav("request")}
-        houseCode={house.code}
-        houseTitle={title}
-      />
+
     </>
   );
 }

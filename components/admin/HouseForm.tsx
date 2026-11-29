@@ -5,11 +5,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { deleteHouse, saveHouse } from "@/app/admin/actions";
 import { STYLES } from "@/lib/vocab";
-import { FLOOR_CHOICES, type AdminHouseInput } from "@/lib/admin/types";
+import { FLOOR_CHOICES, groupDigits, parseNumber, type AdminHouseInput } from "@/lib/admin/types";
+import { packagePrice, type PackageId } from "@/lib/packages";
 import { CostsEditor } from "./CostsEditor";
 import { Checkbox, DecimalInput, Field, PriceInput, Section, Select, TextArea, TextInput } from "./fields";
 import { FloorPlansEditor } from "./FloorPlansEditor";
 import { PhotoManager } from "./PhotoManager";
+
+/** What the rule gives for an empty set price — shown greyed in the box. */
+function autoPrice(main: string, id: PackageId): string {
+  const n = parseNumber(main);
+  return n && n > 0 ? `${groupDigits(String(packagePrice({ priceUzs: n }, id)))} (avtomatik)` : "";
+}
 
 const STYLE_OPTIONS = Object.entries(STYLES).map(([value, l]) => ({ value, label: l.uz }));
 const FLOOR_OPTIONS = FLOOR_CHOICES.map((v) => ({ value: v, label: v }));
@@ -129,13 +136,19 @@ export function HouseForm({ initial }: { initial: AdminHouseInput }) {
           </div>
         </Section>
 
-        <Section title="Narx">
+        <Section title="Narx" hint="Saytda uch xil to‘plam sotiladi. Asosiy narx — «Ishchi loyiha»; qolgan ikkitasi bo‘sh qolsa, o‘zi hisoblanadi (60 % va 150 %).">
           <div className="grid gap-5 md:grid-cols-2">
-            <Field label="Narx" hint="Loyiha hujjatlari narxi, so'mda" error={errors.priceUzs}>
+            <Field label="Ishchi loyiha narxi (asosiy)" hint="Katalogda shu narx ko‘rinadi, so‘mda" error={errors.priceUzs}>
               <PriceInput value={form.priceUzs} onChange={(v) => set("priceUzs", v)} suffix="so'm" error={errors.priceUzs} />
             </Field>
             <Field label="Eski narx (ixtiyoriy)" hint="Ustidan chizilgan holda ko'rinadi. Chegirma bo'lmasa, bo'sh qoldiring." error={errors.oldPriceUzs}>
               <PriceInput value={form.oldPriceUzs} onChange={(v) => set("oldPriceUzs", v)} suffix="so'm" error={errors.oldPriceUzs} />
+            </Field>
+            <Field label="Eskiz loyiha narxi (ixtiyoriy)" hint="Bo‘sh qolsa: asosiy narxning 60 %i" error={errors.eskizPriceUzs}>
+              <PriceInput value={form.eskizPriceUzs} onChange={(v) => set("eskizPriceUzs", v)} suffix="so'm" error={errors.eskizPriceUzs} placeholder={autoPrice(form.priceUzs, "eskiz")} />
+            </Field>
+            <Field label="Muhandislik bilan loyiha narxi (ixtiyoriy)" hint="Bo‘sh qolsa: asosiy narxning 150 %i" error={errors.muhandislikPriceUzs}>
+              <PriceInput value={form.muhandislikPriceUzs} onChange={(v) => set("muhandislikPriceUzs", v)} suffix="so'm" error={errors.muhandislikPriceUzs} placeholder={autoPrice(form.priceUzs, "muhandislik")} />
             </Field>
           </div>
         </Section>

@@ -6,6 +6,7 @@ import { browsePath, browseSections } from "@/lib/browse";
 import { telHref } from "@/lib/format";
 import { getSettings } from "@/lib/houses";
 import { MAIN_SITE_URL } from "@/lib/site";
+import { CartLink } from "./CartControls";
 import { HeaderSearch } from "./HeaderSearch";
 import { PhoneIcon, UserIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
@@ -13,7 +14,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 
 export async function Header() {
   const locale = (await getLocale()) as Locale;
-  const [t, browse, blog, account, settings] = await Promise.all([getTranslations("nav"), getTranslations("browse"), getTranslations("blog"), getTranslations("account"), getSettings(locale)]);
+  const [t, browse, blog, account, cart, settings] = await Promise.all([getTranslations("nav"), getTranslations("browse"), getTranslations("blog"), getTranslations("account"), getTranslations("cart"), getSettings(locale)]);
   const items = [
     { href: "/loyihalar", label: t("catalog") },
     ...browseSections.map((section) => ({ href: browsePath(section, locale), label: browse(section) })),
@@ -54,6 +55,8 @@ export async function Header() {
             <UserIcon />
             <span>{account("headerLink")}</span>
           </Link>
+          {/* The cart lives in this browser, so its count is filled in on the visitor's side. */}
+          <CartLink label={cart("headerLink")} />
           <MobileMenu items={items} phone={settings.phone} telegram={settings.telegram} mainSite={mainSite} />
         </div>
         <nav className="nav">

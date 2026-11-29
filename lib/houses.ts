@@ -46,8 +46,12 @@ export interface HouseSummary {
   /** Castler's own signature project — shown with the “Individual loyiha” sticker. */
   individual: boolean;
   style?: Style;
+  /** The main price: the «Ishchi loyiha» set (see lib/packages.ts). */
   priceUzs: number;
   oldPriceUzs?: number;
+  /** The team's own prices for the other two sets; empty = the 60 % / 150 % rule. */
+  eskizPriceUzs?: number;
+  muhandislikPriceUzs?: number;
   plotSotix: number;
   minPlotWidth?: number;
   minPlotLength?: number;
@@ -110,7 +114,7 @@ const IMG = /* groq */ `{
 }`;
 
 const HOUSE = /* groq */ `{
-  _updatedAt, code, name, isSample, featured, individual, style, priceUzs, oldPriceUzs,
+  _updatedAt, code, name, isSample, featured, individual, style, priceUzs, oldPriceUzs, eskizPriceUzs, muhandislikPriceUzs,
   plotSotix, minPlotWidth, minPlotLength, totalArea, floors, description,
   "cover": cover${IMG},
   "gallery": gallery[]${IMG},
@@ -138,6 +142,8 @@ interface RawHouse {
   style?: Style;
   priceUzs: number;
   oldPriceUzs?: number;
+  eskizPriceUzs?: number;
+  muhandislikPriceUzs?: number;
   plotSotix: number;
   minPlotWidth?: number;
   minPlotLength?: number;
@@ -220,6 +226,8 @@ function toHouse(raw: RawHouse, locale: Locale): House | undefined {
     style: raw.style,
     priceUzs: raw.priceUzs,
     oldPriceUzs: raw.oldPriceUzs && raw.oldPriceUzs > raw.priceUzs ? raw.oldPriceUzs : undefined,
+    eskizPriceUzs: raw.eskizPriceUzs || undefined,
+    muhandislikPriceUzs: raw.muhandislikPriceUzs || undefined,
     plotSotix: raw.plotSotix,
     minPlotWidth: raw.minPlotWidth,
     minPlotLength: raw.minPlotLength,
@@ -254,6 +262,8 @@ export function toSummary(h: House): HouseSummary {
     style: h.style,
     priceUzs: h.priceUzs,
     oldPriceUzs: h.oldPriceUzs,
+    eskizPriceUzs: h.eskizPriceUzs,
+    muhandislikPriceUzs: h.muhandislikPriceUzs,
     plotSotix: h.plotSotix,
     minPlotWidth: h.minPlotWidth,
     minPlotLength: h.minPlotLength,

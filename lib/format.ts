@@ -25,3 +25,10 @@ export function formatUsd(n: number): string {
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
+
+/** A phone box as the visitor types: "901234567" / "+998 90 123…" → "+998 90 123 45 67". */
+export function formatUzPhoneInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").replace(/^998/, "").slice(0, 9);
+  const parts = [digits.slice(0, 2), digits.slice(2, 5), digits.slice(5, 7), digits.slice(7, 9)].filter(Boolean);
+  return `+998 ${parts.join(" ")}`.trimEnd();
+}

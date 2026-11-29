@@ -25,6 +25,14 @@ export const UserIcon = ({ className }: IconProps) => (
   </svg>
 );
 
+/** A shopping bag — the cart («Savat»). */
+export const BagIcon = ({ className }: IconProps) => (
+  <svg {...base} className={className}>
+    <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" />
+    <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+  </svg>
+);
+
 export const TelegramIcon = ({ className }: IconProps) => (
   <svg {...base} className={className}>
     <path d="m21.5 4.5-3.2 15.1c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L5.7 13.3 1 11.8c-1-.3-1-1 .2-1.5L20.2 3c.9-.3 1.6.2 1.3 1.5z" />

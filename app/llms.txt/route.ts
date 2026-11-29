@@ -4,7 +4,8 @@ import { PHOTOS_TEXT, photosPath } from "@/content/photos";
 import { liveCollections } from "@/lib/collections";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { getHouses, getSettings, toSummary } from "@/lib/houses";
-import { absoluteUrl, houseTitle, houseUrlPath } from "@/lib/seo";
+import { packagePrice } from "@/lib/packages";
+import { absoluteUrl, houseTitle, houseUrlPath, SETS_RU, SETS_UZ } from "@/lib/seo";
 import { AREA_REALIZED_M2, FOUNDING_YEAR, MAIN_SITE_URL } from "@/lib/site";
 import { articlePath, articles } from "@/content/blog";
 import { STYLES } from "@/lib/vocab";
@@ -31,7 +32,7 @@ export async function GET() {
       h.bathrooms ? `${h.bathrooms} ta sanuzel` : null,
       `yer kamida ${f(h.plotSotix)} sotix${h.minPlotWidth ? ` (${f(h.minPlotWidth)}${h.minPlotLength ? ` × ${f(h.minPlotLength)}` : ""} m)` : ""}`,
       h.features.pool ? "basseyn" : null,
-      `loyiha narxi ${f(h.priceUzs)} so'm`,
+      `loyiha narxi: eskiz ${f(packagePrice(h, "eskiz"))}, ishchi ${f(h.priceUzs)}, muhandislik bilan ${f(packagePrice(h, "muhandislik"))} so'm`,
       cost > 0 ? `karkas qurilishi taxminan ${formatUsd(cost)}` : null,
     ].filter(Boolean);
     const r = ruByCode.get(h.code);
@@ -44,7 +45,7 @@ export async function GET() {
   });
 
   // Catalog-wide facts for the summary and the questions — all from the houses' own data.
-  const prices = live.map((h) => h.priceUzs);
+  const prices = live.flatMap((h) => [packagePrice(h, "eskiz"), packagePrice(h, "muhandislik")]);
   const sotix = live.map((h) => h.plotSotix).filter((n) => n > 0);
   const builds = live.map((h) => h.buildEstimate.reduce((s, c) => s + c.costUsd, 0)).filter((n) => n > 0);
   const signature = live.filter((h) => h.individual).length;
@@ -89,13 +90,17 @@ export async function GET() {
     ...MATERIAL_KINDS.flatMap((kind) => (["uz", "ru"] as const).map((l) => `- [${MATERIAL_PAGE[kind].h1[l]}](${absoluteUrl(`/${l}${materialPath(kind, l)}`)}): ${MATERIAL_PAGE[kind].description[l]}`)),
     ...(["uz", "ru"] as const).map((l) => `- [${PHOTOS_TEXT.h1[l]}](${absoluteUrl(`/${l}${photosPath(l)}`)}): ${PHOTOS_TEXT.subtitle[l]}`),
     "",
-    ...(settings.included.length ? ["## Loyihaga nimalar kiradi / Что входит в проект", "", ...settings.included.map((x) => `- ${x}`), ""] : []),
+    "## Loyihaga nimalar kiradi / Что входит в проект",
+    "",
+    `- ${SETS_UZ}.`,
+    `- ${SETS_RU}.`,
+    "",
     "## Ko'p so'raladigan savollar / Частые вопросы",
     "",
-    price ? `- Tayyor uy loyihasi qancha turadi? — ${price[0]} dan ${price[1]} so'mgacha, uy kattaligiga qarab; har bir loyiha sahifasida aniq narx. / Сколько стоит готовый проект? — от ${price[0]} до ${price[1]} сум в зависимости от размера дома.` : null,
+    price ? `- Tayyor uy loyihasi qancha turadi? — ${price[0]} dan ${price[1]} so'mgacha, uy kattaligi va to'plamga qarab (eskiz, ishchi yoki muhandislik bilan); har bir loyiha sahifasida aniq narx. / Сколько стоит готовый проект? — от ${price[0]} до ${price[1]} сум в зависимости от размера дома и комплекта (эскизный, рабочий или с инженерией).` : null,
     land ? `- Qancha yer kerak? — Katalogdagi uylar ${land[0]} sotixdan ${land[1]} sotixgacha yerga mo'ljallangan; har bir loyihada eng kam yer eni va bo'yi ko'rsatilgan. / Какой нужен участок? — от ${land[0]} до ${land[1]} соток; у каждого проекта указаны минимальные ширина и длина участка.` : null,
     build ? `- Uyni qurish qancha turadi? — Karkas (qutisi) katalog bo'yicha taxminan ${build[0]} – ${build[1]}; to'liq hisob uchun kalkulyator: ${absoluteUrl(`/uz${calcPath("uz")}`)}. / Сколько стоит построить? — коробка примерно ${build[0]} – ${build[1]}; точный расчёт в калькуляторе: ${absoluteUrl(`/ru${calcPath("ru")}`)}.` : null,
-    `- Qanday buyurtma beriladi? — ${settings.phone} raqamiga qo'ng'iroq qiling yoki loyiha sahifasida ism va telefon qoldiring. / Как заказать? — позвоните ${settings.phone} или оставьте имя и телефон на странице проекта.`,
+    `- Qanday buyurtma beriladi? — loyiha sahifasida to'plamni tanlab «Loyihani sotib olish»ni bosing (oldindan to'lov yo'q, menejer qo'ng'iroq qiladi) yoki ${settings.phone} raqamiga qo'ng'iroq qiling. / Как заказать? — выберите комплект на странице проекта и нажмите «Купить проект» (без предоплаты, менеджер перезвонит) или позвоните ${settings.phone}.`,
     "",
     "## Loyihalar / Проекты",
     "",

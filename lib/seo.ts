@@ -8,6 +8,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { formatNumber, formatUsd } from "./format";
 import type { House, HouseSummary, SiteSettings } from "./houses";
 import { canonicalImageUrl } from "./imageUrl";
+import { packagePrice } from "./packages";
 import { FOUNDING_YEAR, MAIN_SITE_URL, SITE_URL } from "./site";
 import { ROOM_TYPES, type RoomType, type Style } from "./vocab";
 
@@ -445,8 +446,6 @@ export interface Faq {
 }
 
 /** The usual questions about a house, answered only from its own data and the site settings — so always true. */
-/** "Bosh reja; fasadlar; 3D vizualizatsiya" — one sentence from the settings list. */
-const listed = (items: string[]) => items.map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join("; ");
 
 export function houseFaq(h: House, settings: SiteSettings, locale: Locale): Faq[] {
   const f = formatNumber;
@@ -479,13 +478,12 @@ export function houseFaq(h: House, settings: SiteSettings, locale: Locale): Faq[
       });
     out.push({
       q: "Сколько стоит проект?",
-      a: `Проектная документация стоит ${f(h.priceUzs)} сум${h.oldPriceUzs ? ` (прежняя цена — ${f(h.oldPriceUzs)} сум)` : ""}. Строительные работы в цену не входят.`,
+      a: `Есть три комплекта: эскизный проект — ${f(packagePrice(h, "eskiz"))} сум, рабочий проект (чаще выбирают) — ${f(h.priceUzs)} сум${h.oldPriceUzs ? ` (прежняя цена — ${f(h.oldPriceUzs)} сум)` : ""}, проект с инженерией — ${f(packagePrice(h, "muhandislik"))} сум. Строительные работы в цену не входят.`,
     });
-    if (settings.included.length)
-      out.push({ q: "Что входит в проект?", a: `${listed(settings.included)}.` });
+    out.push({ q: "Что входит в проект?", a: `${SETS_RU}.` });
     out.push({
       q: "Как заказать проект?",
-      a: `Оставьте имя и телефон через кнопку «Обсудить проект» на этой странице или позвоните по номеру ${settings.phone} — специалист Castler свяжется с вами.`,
+      a: `Выберите комплект, нажмите «Купить проект» и оставьте имя и телефон — предоплата на сайте не нужна, менеджер позвонит, подтвердит заказ и расскажет, как оплатить. Или позвоните по номеру ${settings.phone}.`,
     });
     return out;
   }
@@ -508,15 +506,19 @@ export function houseFaq(h: House, settings: SiteSettings, locale: Locale): Faq[
     });
   out.push({
     q: "Loyiha narxi qancha?",
-    a: `Loyiha hujjatlari narxi — ${f(h.priceUzs)} so'm${h.oldPriceUzs ? ` (avvalgi narxi ${f(h.oldPriceUzs)} so'm)` : ""}. Qurilish ishlari narxga kirmaydi.`,
+    a: `Uch xil to'plam bor: eskiz loyiha — ${f(packagePrice(h, "eskiz"))} so'm, ishchi loyiha (ko'p tanlanadi) — ${f(h.priceUzs)} so'm${h.oldPriceUzs ? ` (avvalgi narxi ${f(h.oldPriceUzs)} so'm)` : ""}, muhandislik bilan loyiha — ${f(packagePrice(h, "muhandislik"))} so'm. Qurilish ishlari narxga kirmaydi.`,
   });
-  if (settings.included.length) out.push({ q: "Loyihaga nimalar kiradi?", a: `${listed(settings.included)}.` });
+  out.push({ q: "Loyihaga nimalar kiradi?", a: `${SETS_UZ}.` });
   out.push({
     q: "Loyihani qanday buyurtma qilsa bo'ladi?",
-    a: `Shu sahifadagi «Loyihani muhokama qilish» tugmasi orqali ism va telefon raqamingizni qoldiring yoki ${settings.phone} raqamiga qo'ng'iroq qiling — Castler mutaxassisi siz bilan bog'lanadi.`,
+    a: `Kerakli to'plamni tanlab, «Loyihani sotib olish»ni bosing va ism-telefoningizni qoldiring — saytda oldindan to'lov shart emas, menejer qo'ng'iroq qilib buyurtmani tasdiqlaydi va qanday to'lashni aytadi. Yoki ${settings.phone} raqamiga qo'ng'iroq qiling.`,
   });
   return out;
 }
+
+/** What each of the three document sets holds (lib/packages.ts) — for the FAQ and llms.txt. */
+export const SETS_UZ = "Eskiz loyiha: barcha qavatlar rejasi o'lchamlari bilan, fasadlar va 3D-rasmlar, xonalar ro'yxati. Ishchi loyiha: bularning hammasi, qo'shimcha qirqimlar, arxitektura tugunlari, konstruktiv qism (poydevor, orayopma, tom) va materiallar spetsifikatsiyasi. Muhandislik bilan loyiha: ishchi loyihaning hammasi, elektr, suv ta'minoti, kanalizatsiya, isitish va uyni yeringizga moslab joylash";
+export const SETS_RU = "Эскизный проект: планы всех этажей с размерами, фасады и 3D-визуализация, экспликация помещений. Рабочий проект: всё это, а также разрезы, архитектурные узлы, конструктив (фундамент, перекрытия, кровля) и спецификация материалов. Проект с инженерией: весь рабочий проект, электрика, водоснабжение, канализация, отопление и привязка дома к вашему участку";
 
 export function faqLd(items: Faq[]) {
   return {

@@ -6,6 +6,7 @@ import { addSale, cancelOrder, markPaid } from "@/app/admin/orderActions";
 import { prettyPhone } from "@/lib/accountRules";
 import { formatNumber } from "@/lib/format";
 import { groupDigits, parseNumber } from "@/lib/admin/types";
+import { PACKAGE_LABEL_UZ, PACKAGES, packageOf, type PackageId } from "@/lib/packages";
 
 export interface AdminOrder {
   id: string;
@@ -15,6 +16,8 @@ export interface AdminOrder {
   house_code: number | null;
   house_name: string | null;
   price_uzs: number | null;
+  package: PackageId | null;
+  contact_via: "call" | "telegram" | null;
   status: "new" | "paid" | "cancelled";
   comment: string | null;
   source: "site" | "admin";
@@ -24,7 +27,8 @@ export interface AdminOrder {
   hasAccount: boolean;
 }
 
-type Plan = { code: number; name: string; price: number | null };
+/** A plan and the price of each of its three sets. */
+type Plan = { code: number; name: string; prices: Record<PackageId, number> | null };
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }).format(new Date(iso));
@@ -84,7 +88,8 @@ function OrderRow({ order: o, houses, onDone }: { order: AdminOrder; houses: Pla
   const [pending, start] = useTransition();
   const [selling, setSelling] = useState(false);
   const plan = o.house_code ? houses.find((h) => h.code === o.house_code) : undefined;
-  const [price, setPrice] = useState(groupDigits(String(o.price_uzs ?? plan?.price ?? "")));
+  const set = packageOf(o.package);
+  const [price, setPrice] = useState(groupDigits(String(o.price_uzs ?? plan?.prices?.[set] ?? "")));
   const what = o.house_code ? `№ ${o.house_code}${o.house_name ? ` · ${o.house_name}` : ""}` : "Individual loyiha / kalkulyator";
 
   const run = (action: () => Promise<{ ok: boolean; message?: string }>) =>
@@ -101,11 +106,13 @@ function OrderRow({ order: o, houses, onDone }: { order: AdminOrder; houses: Pla
     <li className="grid gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:px-5">
       <div className="min-w-0">
         <p className="font-black">{what}</p>
+        {o.house_code && <p className="mt-0.5 text-sm font-bold text-gold">📦 {PACKAGE_LABEL_UZ[set]}</p>}
         <p className="mt-1 text-sm">
           {o.name ?? "—"} ·{" "}
           <a href={`tel:${o.phone}`} className="font-bold tabular-nums underline-offset-2 hover:underline">
             {prettyPhone(o.phone)}
           </a>
+          {o.contact_via === "telegram" && <span className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900">Telegramda yozish so‘ragan</span>}
           {o.hasAccount && <span className="ml-2 rounded-full bg-paper-2 px-2 py-0.5 text-xs font-bold text-ink-soft">kabinetga kirgan</span>}
         </p>
         <p className="mt-1 text-xs text-ink-soft tabular-nums">
@@ -164,7 +171,11 @@ function NewSale({ houses, onDone }: { houses: Plan[]; onDone: (n: { ok: boolean
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
-  const [form, setForm] = useState({ phone: "+998 ", name: "", code: "", price: "" });
+  const [form, setForm] = useState<{ phone: string; name: string; code: string; package: PackageId; price: string }>({ phone: "+998 ", name: "", code: "", package: "ishchi", price: "" });
+  const priceFor = (code: string, set: PackageId) => {
+    const p = houses.find((h) => String(h.code) === code)?.prices?.[set];
+    return p ? groupDigits(String(p)) : "";
+  };
 
   if (!open) {
     return (
@@ -179,11 +190,11 @@ function NewSale({ houses, onDone }: { houses: Plan[]; onDone: (n: { ok: boolean
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const res = await addSale({ phone: form.phone, name: form.name, code: Number(form.code), price: parseNumber(form.price) });
+          const res = await addSale({ phone: form.phone, name: form.name, code: Number(form.code), package: form.package, price: parseNumber(form.price) });
           onDone({ ok: res.ok, text: res.message ?? (res.ok ? "Saqlandi." : "Bo‘lmadi.") });
           if (res.ok) {
             setOpen(false);
-            setForm({ phone: "+998 ", name: "", code: "", price: "" });
+            setForm({ phone: "+998 ", name: "", code: "", package: "ishchi", price: "" });
             router.refresh();
           }
         });
@@ -204,15 +215,25 @@ function NewSale({ houses, onDone }: { houses: Plan[]; onDone: (n: { ok: boolean
           className="field-input"
           value={form.code}
           required
-          onChange={(e) => {
-            const plan = houses.find((h) => String(h.code) === e.target.value);
-            setForm({ ...form, code: e.target.value, price: plan?.price ? groupDigits(String(plan.price)) : form.price });
-          }}
+          onChange={(e) => setForm({ ...form, code: e.target.value, price: priceFor(e.target.value, form.package) || form.price })}
         >
           <option value="">Tanlang…</option>
           {houses.map((h) => (
             <option key={h.code} value={h.code}>
               № {h.code} · {h.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1.5 text-sm">
+        To‘plam
+        <select className="field-input" value={form.package} onChange={(e) => {
+          const set = e.target.value as PackageId;
+          setForm({ ...form, package: set, price: priceFor(form.code, set) || form.price });
+        }}>
+          {PACKAGES.map((p) => (
+            <option key={p} value={p}>
+              {PACKAGE_LABEL_UZ[p]}
             </option>
           ))}
         </select>

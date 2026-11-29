@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PACKAGE_LABEL_RU, PACKAGE_LABEL_UZ, type PackageId } from "./packages";
 import { SITE_URL } from "./site";
 
 /**
@@ -29,16 +30,16 @@ const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const cabinetUrl = (locale: string | null) => `${SITE_URL}/${locale === "ru" ? "ru" : "uz"}/kabinet`;
 
 /** "Your plan is in your cabinet" — when the team marks a sale. */
-export function saleMessage(plan: string, code: number, locale: string | null, hasDocuments: boolean): string {
+export function saleMessage(plan: string, code: number, set: PackageId, locale: string | null, hasDocuments: boolean): string {
   if (locale === "ru") {
-    return `🎉 Проект «${esc(plan)}» (№ ${code}) добавлен в ваш кабинет.\n\n${hasDocuments ? "Документы можно скачать в любое время" : "Документы появятся там, как только будут готовы — мы сообщим"}: ${cabinetUrl(locale)}`;
+    return `🎉 Проект «${esc(plan)}» (№ ${code}, ${PACKAGE_LABEL_RU[set].toLowerCase()}) добавлен в ваш кабинет.\n\n${hasDocuments ? "Документы можно скачать в любое время" : "Документы появятся там, как только будут готовы — мы сообщим"}: ${cabinetUrl(locale)}`;
   }
-  return `🎉 «${esc(plan)}» loyihasi (№ ${code}) kabinetingizga qo‘shildi.\n\n${hasDocuments ? "Hujjatlarni istalgan vaqtda yuklab olishingiz mumkin" : "Hujjatlar tayyor bo‘lishi bilan shu yerda paydo bo‘ladi — xabar beramiz"}: ${cabinetUrl(locale)}`;
+  return `🎉 «${esc(plan)}» loyihasi (№ ${code}, ${PACKAGE_LABEL_UZ[set].toLowerCase()}) kabinetingizga qo‘shildi.\n\n${hasDocuments ? "Hujjatlarni istalgan vaqtda yuklab olishingiz mumkin" : "Hujjatlar tayyor bo‘lishi bilan shu yerda paydo bo‘ladi — xabar beramiz"}: ${cabinetUrl(locale)}`;
 }
 
-/** "The documents are ready" — when the team uploads a bought plan's files. */
-export function documentsReadyMessage(plan: string, code: number, locale: string | null): string {
+/** "The documents are ready" — when the team uploads a bought plan's files (one set). */
+export function documentsReadyMessage(plan: string, code: number, set: PackageId, locale: string | null): string {
   return locale === "ru"
-    ? `📁 Документы проекта «${esc(plan)}» (№ ${code}) готовы — скачайте их в кабинете: ${cabinetUrl(locale)}`
-    : `📁 «${esc(plan)}» loyihasi (№ ${code}) hujjatlari tayyor — kabinetingizdan yuklab oling: ${cabinetUrl(locale)}`;
+    ? `📁 Документы проекта «${esc(plan)}» (№ ${code}) — ${PACKAGE_LABEL_RU[set].toLowerCase()} — готовы, скачайте их в кабинете: ${cabinetUrl(locale)}`
+    : `📁 «${esc(plan)}» loyihasi (№ ${code}) hujjatlari — ${PACKAGE_LABEL_UZ[set].toLowerCase()} — tayyor, kabinetingizdan yuklab oling: ${cabinetUrl(locale)}`;
 }

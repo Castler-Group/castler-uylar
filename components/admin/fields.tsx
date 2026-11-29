@@ -94,17 +94,20 @@ export function PriceInput({
   onChange,
   error,
   suffix,
+  placeholder,
 }: {
   value: string;
   onChange: (v: string) => void;
   error?: string;
   suffix?: string;
+  placeholder?: string;
 }) {
   return (
     <div className="relative">
       <input
         inputMode="numeric"
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(groupDigits(e.target.value))}
         className={`field-input ${suffix ? "pr-16" : ""} ${errorCls(error)}`}
       />

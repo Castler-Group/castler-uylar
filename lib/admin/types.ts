@@ -55,6 +55,9 @@ export interface AdminHouseInput {
   floors: string;
   priceUzs: string;
   oldPriceUzs: string;
+  /** Empty = the 60 % / 150 % rule (lib/packages.ts). */
+  eskizPriceUzs: string;
+  muhandislikPriceUzs: string;
   plotSotix: string;
   minPlotWidth: string;
   minPlotLength: string;
@@ -72,6 +75,8 @@ export interface AdminHouseRow {
   code: number;
   name?: string;
   priceUzs?: number;
+  eskizPriceUzs?: number;
+  muhandislikPriceUzs?: number;
   totalArea?: number;
   floors?: number;
   isSample: boolean;
