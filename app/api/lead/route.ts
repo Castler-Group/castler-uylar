@@ -1,4 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { currentCustomer } from "@/lib/account";
+import { normalizePhone } from "@/lib/accountRules";
+import { db } from "@/lib/db";
 import { routing } from "@/i18n/routing";
 import { formatNumber } from "@/lib/format";
 import { getHouse } from "@/lib/houses";
@@ -82,7 +85,29 @@ export async function POST(request: Request) {
   if (comment) lines.push(`💬 Izoh: ${e(comment)}`);
   lines.push(`🌐 Til: ${locale.toUpperCase()}`, `🕐 ${time}`);
 
+  const customer = await currentCustomer().catch(() => null);
+  if (customer) lines.push("🔐 Kabinetga kirgan mijoz");
   const sent = await notifyTelegram(lines.join("\n"));
   if (!sent) return NextResponse.json({ ok: false, error: "send_failed" }, { status: 502 });
+
+  // Kept as a 'new' order too: it shows in the customer's cabinet (matched by phone) and in the admin's «Buyurtmalar».
+  const phone = normalizePhone(phoneDigits);
+  const service = db();
+  if (service && phone) {
+    after(async () => {
+      const { error } = await service.from("uylar_orders").insert({
+        customer_id: customer?.id ?? null,
+        phone,
+        name,
+        house_code: house?.code ?? null,
+        house_name: house?.name ?? null,
+        price_uzs: house?.priceUzs ?? null,
+        comment: comment || (house ? null : typeof body.calc === "string" ? "Kalkulyatordan" : null),
+        source: "site",
+        locale,
+      });
+      if (error) console.error("lead: order not saved:", error.message);
+    });
+  }
   return NextResponse.json({ ok: true });
 }

@@ -7,6 +7,8 @@ export function AdminNav() {
   const pathname = usePathname();
   const items = [
     { href: "/admin", label: "Loyihalar", active: pathname === "/admin" || pathname.startsWith("/admin/uylar") },
+    { href: "/admin/buyurtmalar", label: "Buyurtmalar", active: pathname.startsWith("/admin/buyurtmalar") },
+    { href: "/admin/hujjatlar", label: "Hujjatlar", active: pathname.startsWith("/admin/hujjatlar") },
     { href: "/admin/sozlamalar", label: "Sozlamalar", active: pathname.startsWith("/admin/sozlamalar") },
   ];
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckIcon } from "./icons";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -38,6 +38,22 @@ export function LeadForm({
   const [comment, setComment] = useState("");
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+
+  // Signed in to the cabinet: name and phone are already known.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/kabinet/men", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((me: { name?: string | null; phone?: string | null } | null) => {
+        if (!alive || !me) return;
+        if (me.name) setName((v) => v || (me.name as string));
+        if (me.phone) setPhone((v) => (v.replace(/\D/g, "").length > 3 ? v : formatUzPhone(me.phone as string)));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const valid = name.trim().length >= 2 && phone.replace(/\D/g, "").length === 12;
   const dark = tone === "dark";

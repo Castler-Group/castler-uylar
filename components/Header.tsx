@@ -7,13 +7,13 @@ import { telHref } from "@/lib/format";
 import { getSettings } from "@/lib/houses";
 import { MAIN_SITE_URL } from "@/lib/site";
 import { HeaderSearch } from "./HeaderSearch";
-import { PhoneIcon } from "./icons";
+import { PhoneIcon, UserIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 export async function Header() {
   const locale = (await getLocale()) as Locale;
-  const [t, browse, blog, settings] = await Promise.all([getTranslations("nav"), getTranslations("browse"), getTranslations("blog"), getSettings(locale)]);
+  const [t, browse, blog, account, settings] = await Promise.all([getTranslations("nav"), getTranslations("browse"), getTranslations("blog"), getTranslations("account"), getSettings(locale)]);
   const items = [
     { href: "/loyihalar", label: t("catalog") },
     ...browseSections.map((section) => ({ href: browsePath(section, locale), label: browse(section) })),
@@ -49,6 +49,11 @@ export async function Header() {
           <a href={telHref(settings.phone)} className="mast-call" aria-label={`${t("call")}: ${settings.phone}`}>
             <PhoneIcon />
           </a>
+          {/* The same link for everyone (pages stay cached); the cabinet itself shows sign-in or the account. */}
+          <Link href="/kabinet" className="mast-account" aria-label={account("headerLink")}>
+            <UserIcon />
+            <span>{account("headerLink")}</span>
+          </Link>
           <MobileMenu items={items} phone={settings.phone} telegram={settings.telegram} mainSite={mainSite} />
         </div>
         <nav className="nav">

@@ -66,6 +66,9 @@ h1{font-size:clamp(40px,4.5vw,65px);max-width:860px;margin-bottom:26px}
   .announce-short { display: none; }
   .announcement .language { justify-self: end; margin-left: 0; }
   .mast-call { display: none; }
+  .mast-account { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .mast-account:hover { border-color: var(--ink, #1a1d16); }
+  .mast-account svg { width: 18px; height: 18px; }
   .cost form { box-shadow: none; }
   .card .photo-frame img { height: 100%; }
   .consult-list { list-style: disc; padding-left: 1.3rem; margin-bottom: 16px; }
@@ -90,5 +93,13 @@ h1{font-size:clamp(40px,4.5vw,65px);max-width:860px;margin-bottom:26px}
     .announce-short { display: inline; }
     .mast-call { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .mast-call svg { width: 18px; height: 18px; }
+    .mast-account { width: 44px; padding: 0; justify-content: center; }
+    .mast-account span { display: none; }
+    /* Logo + call + cabinet + menu on one line: a little less air, the mark never squeezed. */
+    .mast { gap: 8px; }
+    .mast .logo { font-size: 17px; }
+    .logo img { flex-shrink: 0; }
   }
+  /* The narrowest phones: the call button goes (the menu and the bottom bar still have the phone). */
+  @media (max-width: 365px) { .mast-call { display: none; } .mast-account { margin-left: auto; } }
 }
