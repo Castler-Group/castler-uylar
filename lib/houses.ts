@@ -6,6 +6,7 @@ import {
   BEDROOM_TYPES,
   COST_PARTS,
   LEVELS,
+  LIVING_ROOM_TYPES,
   ROOM_TYPES,
   type CostPart,
   type Level,
@@ -59,6 +60,8 @@ export interface HouseSummary {
   floors: number;
   bedrooms: number;
   bathrooms: number;
+  /** "N xonali": bedrooms + living room + study + separate dining room (see LIVING_ROOM_TYPES). */
+  rooms: number;
   cover: Img;
   /** Derived from the room list — used by the "with pool / garage" pages. */
   features: { pool: boolean; garage: boolean };
@@ -208,7 +211,7 @@ function toHouse(raw: RawHouse, locale: Locale): House | undefined {
     return {
       level: f.level,
       label: LEVELS[f.level]?.[locale] ?? "",
-      plan: toImg(f.plan, locale, `${fileBase}-${slugify(LEVELS[f.level]?.uz ?? f.level)}-rejasi`),
+      plan: toImg(f.plan, locale, `${fileBase}-${slugify(LEVELS[f.level]?.uz ?? f.level)}-chizmasi`),
       rooms: rooms.map(({ name, area }) => ({ name, area })),
       total: Math.round(rooms.reduce((s, r) => s + (r.area ?? 0), 0) * 10) / 10,
     };
@@ -235,6 +238,7 @@ function toHouse(raw: RawHouse, locale: Locale): House | undefined {
     floors: raw.floors,
     bedrooms: allRoomTypes.filter((t) => BEDROOM_TYPES.includes(t)).length,
     bathrooms: allRoomTypes.filter((t) => BATHROOM_TYPES.includes(t)).length,
+    rooms: allRoomTypes.filter((t) => LIVING_ROOM_TYPES.includes(t)).length,
     cover,
     features: { pool: allRoomTypes.includes("pool"), garage: allRoomTypes.includes("garage") },
     roomTypes: [...new Set(allRoomTypes)],
@@ -271,6 +275,7 @@ export function toSummary(h: House): HouseSummary {
     floors: h.floors,
     bedrooms: h.bedrooms,
     bathrooms: h.bathrooms,
+    rooms: h.rooms,
     cover: h.cover,
     features: h.features,
     roomTypes: h.roomTypes,

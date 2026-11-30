@@ -42,6 +42,12 @@ export type RoomType = keyof typeof ROOM_TYPES;
 // Rooms counted for the "bedrooms" / "bathrooms" figures on cards and filters.
 export const BEDROOM_TYPES: RoomType[] = ["masterBedroom", "bedroom", "kidsBedroom", "guestRoom"];
 export const BATHROOM_TYPES: RoomType[] = ["bathroom", "shower"];
+/**
+ * "6 xonali uy" — rooms counted the way people count a flat's rooms: bedrooms,
+ * the living room, a study and a separate dining room. Kitchen, bathrooms,
+ * halls, corridors, storage, garage, pool and the like are not rooms here.
+ */
+export const LIVING_ROOM_TYPES: RoomType[] = ["living", "masterBedroom", "bedroom", "kidsBedroom", "guestRoom", "study", "dining"];
 
 export const LEVELS = {
   basement: { uz: "Yerto'la", ru: "Подвал" },

@@ -181,7 +181,8 @@
     "close": "Закрыть",
     "details": "Подробнее",
     "kindLine": "Проект {kind}",
-    "faqTitle": "Частые вопросы"
+    "faqTitle": "Частые вопросы",
+    "specRooms": "Комнат"
   },
   "lead": {
     "titleHouse": "Обсудить проект",

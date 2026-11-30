@@ -99,6 +99,12 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
                 {browse("describeMode")} →
               </Link>
             </p>
+            {/* Uzbek Cyrillic — many people still search «уй лойиҳалари». */}
+            {locale === "uz" && (
+              <p lang="uz-Cyrl" className="mt-6 max-w-3xl text-sm text-ink-soft">
+                Тайёр уй лойиҳалари (уй проектлари): 1 ва 2 қаватли уйлар чизмалари, нархлари ва расмлари. Ер майдони (сотих), қаватлар сони, хоналар сони ва услуб бўйича танланг.
+              </p>
+            )}
           </nav>
         </div>
       </div>

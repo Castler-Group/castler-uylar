@@ -110,6 +110,7 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
     { label: t("specPlot"), value: t("sotix", { value: fmt(house.plotSotix) }) },
     { label: t("specArea"), value: t("m2", { value: fmt(house.totalArea) }) },
     { label: t("specFloors"), value: fmt(house.floors) },
+    house.rooms ? { label: t("specRooms"), value: fmt(house.rooms) } : null,
     house.bedrooms ? { label: t("specBedrooms"), value: fmt(house.bedrooms) } : null,
     house.bathrooms ? { label: t("specBathrooms"), value: fmt(house.bathrooms) } : null,
     house.minPlotWidth
@@ -183,8 +184,8 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
             <a href="#project-package" className="ml-auto hidden shrink-0 rounded-md bg-gold px-3 py-2 text-xs font-bold text-white sm:text-sm md:block">{pk("buy")}</a>
           </nav>
 
-          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
-            {specs.map(({ label, value }) => <div key={label} className="bg-paper p-3 text-center">
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3 lg:flex">
+            {specs.map(({ label, value }) => <div key={label} className="bg-paper p-3 text-center lg:flex-1">
               <dt className="text-xs font-bold text-ink-soft">{label}</dt><dd className="font-display text-xl md:text-2xl">{value}</dd>
             </div>)}
           </dl>

@@ -13,7 +13,7 @@ export const photosPath = (locale: Locale) => `/${PHOTOS_SLUG[locale]}`;
 
 export const PHOTOS_TEXT = {
   nav: { uz: "Rasmlar va chizmalar", ru: "Фото и чертежи" },
-  h1: { uz: "Uy loyihalari rasmlari va chizmalari", ru: "Проекты домов: фото и чертежи" },
+  h1: { uz: "Uy loyihalari (proektlari) rasmlari va chizmalari", ru: "Проекты домов: фото и чертежи" },
   subtitle: {
     uz: "Tayyor uy loyihalarimizning barcha rasmlari va qavat rejalari — bir sahifada.",
     ru: "Все фото и планы этажей наших готовых проектов домов — на одной странице.",
@@ -26,7 +26,7 @@ export const PHOTOS_TEXT = {
 export function photosTitle(locale: Locale, houses: number): string {
   return locale === "ru"
     ? `Проекты домов: фото и чертежи — ${houses} готовых проектов | Castler`
-    : `Uy loyihalari rasmlari va chizmalari — ${houses} ta tayyor loyiha | Castler`;
+    : `Uy proektlari rasmlari va chizmalari — ${houses} ta tayyor loyiha | Castler`;
 }
 
 /** Built from the catalog's own numbers, so it is always true. */

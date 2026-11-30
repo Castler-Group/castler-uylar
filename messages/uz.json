@@ -181,7 +181,8 @@
     "close": "Yopish",
     "details": "Batafsil",
     "kindLine": "{kind} loyihasi",
-    "faqTitle": "Ko'p beriladigan savollar"
+    "faqTitle": "Ko'p beriladigan savollar",
+    "specRooms": "Xonalar soni"
   },
   "lead": {
     "titleHouse": "Loyihani muhokama qilish",

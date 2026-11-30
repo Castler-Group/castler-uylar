@@ -113,6 +113,12 @@ export default async function CollectionPage({ params }: { params: Promise<{ loc
             {c.intro[locale].map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {/* The same in Uzbek Cyrillic — many people still search «уй лойиҳалари». */}
+            {locale === "uz" && c.cyr && (
+              <p lang="uz-Cyrl" className="border-t border-line pt-4 text-sm">
+                {c.cyr}
+              </p>
+            )}
           </div>
           <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-xl border border-line bg-line">
             {factList.map((x) => (

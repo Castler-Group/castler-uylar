@@ -87,6 +87,11 @@ export function collectionFaq(c: Collection, houses: HouseSummary[], settings: S
           a: `Здесь ${ones} ${ruPlural(ones, "одноэтажный проект", "одноэтажных проекта", "одноэтажных проектов")} и ${twos} ${ruPlural(twos, "двухэтажный", "двухэтажных", "двухэтажных")}. На небольшом участке двухэтажный дом оставляет больше места для двора, а в одноэтажном нет лестницы — так удобнее пожилым и маленьким детям.`,
         });
     } else {
+      if (c.group === "rooms")
+        out.push({
+          q: "Какие комнаты учитываются?",
+          a: "Спальни, гостиная, кабинет и отдельная столовая — как при подсчёте комнат в квартире. Кухня, санузлы, коридоры, холл, гараж и кладовые не считаются.",
+        });
       out.push({
         q: `Какой участок нужен для ${subject}?`,
         a: `Проекты на этой странице рассчитаны на ${x.sotixMin === x.sotixMax ? `участок в ${sotix(x.sotixMin, locale)}` : `участки от ${f(x.sotixMin)} до ${f(x.sotixMax)} ${sotokGen(x.sotixMax)}`}.${x.narrowest ? ` Самый узкий участок нужен для проекта ${named(x.narrowest, locale)} — шириной от ${f(x.narrowest.minPlotWidth)} м.` : ""}`,
@@ -106,7 +111,7 @@ export function collectionFaq(c: Collection, houses: HouseSummary[], settings: S
     });
     out.push({
       q: "Как заказать проект?",
-      a: `Откройте понравившийся проект и оставьте имя и телефон через кнопку «Обсудить проект» или позвоните по номеру ${settings.phone} — специалист Castler свяжется с вами.`,
+      a: `Откройте понравившийся проект, выберите комплект документов и нажмите «Купить проект» — предоплата на сайте не нужна: менеджер позвонит, подтвердит заказ и расскажет, как оплатить. Или позвоните по номеру ${settings.phone}.`,
     });
     return out;
   }
@@ -126,6 +131,11 @@ export function collectionFaq(c: Collection, houses: HouseSummary[], settings: S
         a: `Bu ro'yxatda ${ones} ta 1 qavatli va ${twos} ta 2 qavatli loyiha bor. Kichik yerda 2 qavatli uy hovli uchun ko'proq joy qoldiradi, 1 qavatli uyda esa zinapoya yo'q — keksalar va kichik bolalar uchun qulay.`,
       });
   } else {
+    if (c.group === "rooms")
+      out.push({
+        q: "Qaysi xonalar hisoblanadi?",
+        a: "Yotoqxonalar, mehmonxona, kabinet va alohida ovqatlanish xonasi — kvartiradagi xonalar kabi hisoblanadi. Oshxona, sanuzel, yo'lak, xoll, garaj va omborxona hisobga kirmaydi.",
+      });
     out.push({
       q: `${cap(subject)} uchun qancha yer kerak?`,
       a: `Bu sahifadagi loyihalar ${uzRange(x.sotixMin, x.sotixMax, "sotix")} yerga mo'ljallangan.${x.narrowest ? ` Eng tor yerga sig'adigani — ${named(x.narrowest, locale)}: yer eni kamida ${f(x.narrowest.minPlotWidth)} m.` : ""}`,
@@ -145,7 +155,7 @@ export function collectionFaq(c: Collection, houses: HouseSummary[], settings: S
   });
   out.push({
     q: "Loyihani qanday buyurtma qilsa bo'ladi?",
-    a: `Yoqqan loyihani oching va «Loyihani muhokama qilish» tugmasi orqali ism va telefon raqamingizni qoldiring yoki ${settings.phone} raqamiga qo'ng'iroq qiling — Castler mutaxassisi siz bilan bog'lanadi.`,
+    a: `Yoqqan loyihani oching, hujjatlar to'plamini tanlang va «Loyihani sotib olish»ni bosing — saytda oldindan to'lov shart emas: menejer qo'ng'iroq qilib, buyurtmani tasdiqlaydi va qanday to'lashni aytadi. Yoki ${settings.phone} raqamiga qo'ng'iroq qiling.`,
   });
   return out;
 }

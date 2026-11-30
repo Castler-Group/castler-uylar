@@ -312,12 +312,21 @@ export function houseAlt(
 }
 
 /** Floor-plan alt text: "Afsona — 1-qavat rejasi (chizma), 2 qavatli uy loyihasi". */
-export function planAlt(h: Pick<HouseSummary, "name" | "code" | "floors">, locale: Locale, level: string): string {
+/**
+ * A floor plan's alt text in the words people search with: «uy chizmalari 6 xonali»,
+ * «uy proektlari 2 etajli» — "Ravoqli bir qavatli uy — 1-qavat chizmasi (rejasi), 6 xonali, 1 qavatli (1 etajli) uy loyihasi".
+ */
+export function planAlt(h: Pick<HouseSummary, "name" | "code" | "floors" | "rooms">, locale: Locale, level: string): string {
   const ru = locale === "ru";
   const name = h.name ? (ru ? `«${h.name}»` : h.name) : ru ? `Проект № ${h.code}` : `Loyiha № ${h.code}`;
-  return ru
-    ? `${name} — план: ${lowerFirst(level)} (чертёж), проект ${houseKind(h.floors, "ru", "gen")}`
-    : `${name} — ${lowerFirst(level)} rejasi (chizma), ${houseKind(h.floors, "uz")} loyihasi`;
+  const whole = Number.isInteger(h.floors);
+  if (ru) {
+    const rooms = h.rooms ? `${h.rooms} ${ruPlural(h.rooms, "комната", "комнаты", "комнат")}, ` : "";
+    return `${name} — чертёж плана: ${lowerFirst(level)}, ${rooms}проект ${houseKind(h.floors, "ru", "gen")}`;
+  }
+  const rooms = h.rooms ? `${h.rooms} xonali, ` : "";
+  const kind = whole ? `${h.floors} qavatli (${h.floors} etajli) uy` : houseKind(h.floors, "uz");
+  return `${name} — ${lowerFirst(level)} chizmasi (rejasi), ${rooms}${kind} loyihasi`;
 }
 
 // ---------- JSON-LD ----------
