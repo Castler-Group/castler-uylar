@@ -38,6 +38,8 @@ h1{font-size:clamp(40px,4.5vw,65px);max-width:860px;margin-bottom:26px}
 @media(max-width:980px){.wrap{width:calc(100% - 32px)}.mast{gap:12px}.contact{display:none}.nav>.wrap{gap:12px;flex-wrap:wrap}.collections{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:690px){.mast{min-height:58px;justify-content:space-between}.mast .logo{font-size:19px}.logo img{width:33px;height:33px}.menu{display:block;background:none;border:0;font-size:21px;min-height:44px}.reference-search,.nav{display:none}.nav>.wrap{padding-block:12px}.nav-cta{margin-left:0}.hero{padding:58px 0 35px;min-height:634px}.hero-photo{object-position:58% center}.filters{grid-template-columns:1fr 1fr;padding:0}.filters fieldset{border-top:1px solid var(--line)}.filters>.button{margin:5px 8px}.strip>.wrap{align-items:flex-start;flex-direction:column;gap:5px}.section{padding-block:42px}.collections,.cards,.portfolio,.benefits,.footer{grid-template-columns:repeat(2,minmax(0,1fr))}.cost,.consult{grid-template-columns:1fr;gap:12px}.footer>div:first-child{grid-column:1/-1}}
 @media(max-width:690px){.strip{display:none}}
+/* Phones get a crop already centred on the house (app/[locale]/page.tsx HERO.phone). */
+@media(max-width:560px){.hero-photo{object-position:center}}
 @media(max-width:365px){.wrap{width:calc(100% - 24px)}.cards{grid-template-columns:1fr}}
 
 /* Keyboard focus ring for links and buttons only. Text boxes never get an

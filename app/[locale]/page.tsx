@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { preload } from "react-dom";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +14,12 @@ import { houseAlt, housePath, organizationLd, pageMetadata, websiteLd } from "@/
 import { STYLES } from "@/lib/vocab";
 
 type Props = { params: Promise<{ locale: string }> };
+const HERO = {
+  full: "/brand/home-afsona-hd.webp",
+  phone: "/brand/home-afsona-hd-phone.webp",
+  phoneMedia: "(max-width: 560px)",
+  fullMedia: "(min-width: 561px)",
+};
 type Entry = { title: string; text: string };
 export const revalidate = 60;
 
@@ -39,14 +46,20 @@ export default async function HomePage({ params }: Props) {
   const faq = browse.raw("faqItems") as Entry[];
   const consult = browsePath("consult", locale);
   const contact = settings.telegram ? `https://t.me/${settings.telegram}` : undefined;
+  // The hero photo is the page's largest paint: the <head> asks for it before anything else.
+  preload(HERO.phone, { as: "image", fetchPriority: "high", media: HERO.phoneMedia });
+  preload(HERO.full, { as: "image", fetchPriority: "high", media: HERO.fullMedia });
 
   return (
     <div className="reference-home">
       <JsonLd data={[organizationLd(settings, locale), websiteLd(locale, meta("siteName"))]} />
       <section className="hero">
-        {/* The full 1920 px render, loaded first (the page's largest paint). */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- a local photo served as it is (next/image's loader runs only in the browser) */}
-        <img src="/brand/home-afsona-hd.webp" alt="" width={1920} height={1080} fetchPriority="high" loading="eager" decoding="async" className="hero-photo" />
+        {/* The full 1920 px render, loaded first (the page's largest paint). Phones get the part of it
+            a phone shows, at the same sharpness (1000×1080, half the bytes). */}
+        <picture>
+          <source media={HERO.phoneMedia} srcSet={HERO.phone} />
+          <img src={HERO.full} alt="" width={1920} height={1080} fetchPriority="high" loading="eager" decoding="async" className="hero-photo" />
+        </picture>
         <div className="wrap">
           <p className="eyebrow">{t("heroLabel")}</p>
           <h1>{t("heroTitle")}</h1>
