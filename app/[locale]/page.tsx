@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { FinderForm } from "@/components/FinderForm";
 import { JsonLd } from "@/components/JsonLd";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -38,7 +37,6 @@ export default async function HomePage({ params }: Props) {
   const guide = home.raw("guide") as Entry[];
   const steps = home.raw("steps") as Entry[];
   const faq = browse.raw("faqItems") as Entry[];
-  const floors = [...new Set(houses.map(({ floors }) => floors))].sort((a, b) => a - b);
   const consult = browsePath("consult", locale);
   const contact = settings.telegram ? `https://t.me/${settings.telegram}` : undefined;
 
@@ -46,17 +44,12 @@ export default async function HomePage({ params }: Props) {
     <div className="reference-home">
       <JsonLd data={[organizationLd(settings, locale), websiteLd(locale, meta("siteName"))]} />
       <section className="hero">
+        {/* The full 1920 px render, loaded first (the page's largest paint). */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a local photo served as it is (next/image's loader runs only in the browser) */}
+        <img src="/brand/home-afsona-hd.webp" alt="" width={1920} height={1080} fetchPriority="high" loading="eager" decoding="async" className="hero-photo" />
         <div className="wrap">
           <p className="eyebrow">{t("heroLabel")}</p>
           <h1>{t("heroTitle")}</h1>
-          <FinderForm floorOptions={floors} />
-          <div className="chips">
-            <Link href="/loyihalar">⌂ {home("allProjects")}</Link>
-            {styles.slice(0, 2).map(({ collection }) => <Link key={collection.id} href={collectionHref(collection, locale)}>{collection.short[locale]}</Link>)}
-            <Link href="/loyihalar?sotix=5">{browse("compactPlot")}</Link>
-            {categories.filter(({ collection }) => collection.id === "floors-1").map(({ collection }) =>
-              <Link key={collection.id} href={collectionHref(collection, locale)}>{collection.short[locale]}</Link>)}
-          </div>
         </div>
       </section>
       <div className="strip"><div className="wrap">

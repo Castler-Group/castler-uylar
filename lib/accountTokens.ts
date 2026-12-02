@@ -1,7 +1,6 @@
 import "server-only";
 
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { BOT_USERNAME } from "./accountRules";
 
 /**
  * One-time login and session tokens. Only sha256(token) is ever stored; the
@@ -11,4 +10,5 @@ export const hashToken = (token: string): string => createHash("sha256").update(
 /** 32 characters of A–Z a–z 0–9 - _: fits a Telegram start parameter with the uylar_ prefix. */
 export const newToken = (): string => randomBytes(24).toString("base64url");
 export const loginCode = (): string => String(randomInt(1000, 10000));
-export const telegramLoginUrl = (token: string): string => `https://t.me/${BOT_USERNAME}?start=uylar_${token}`;
+/** `bot`: the customers' bot's username (lib/customerBot.ts). */
+export const telegramLoginUrl = (bot: string, token: string): string => `https://t.me/${bot}?start=uylar_${token}`;

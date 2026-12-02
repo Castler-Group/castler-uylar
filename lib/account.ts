@@ -5,6 +5,7 @@ import { db } from "./db";
 import { DOCS_BUCKET, LOGIN_MINUTES, plansSections, SESSION_COOKIE, SESSION_DAYS, type Order } from "./accountRules";
 import { isPackage, PACKAGES, type PackageId } from "./packages";
 import { hashToken, loginCode, newToken, telegramLoginUrl } from "./accountTokens";
+import { customerBot } from "./customerBot";
 
 /** Accounts and the cabinet on the server — see lib/accountRules.ts for how signing in works. */
 
@@ -38,7 +39,7 @@ export async function startLogin(locale: "uz" | "ru"): Promise<{ token: string; 
     console.error("account: login not started:", error.message);
     return null;
   }
-  return { token, code, url: telegramLoginUrl(token) };
+  return { token, code, url: telegramLoginUrl((await customerBot()).username, token) };
 }
 
 /**

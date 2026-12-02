@@ -15,7 +15,6 @@ import { PRICES_AS_OF, SOURCES, type L } from "@/lib/buildCost/prices";
 import { formatNumber } from "@/lib/format";
 import { STYLES } from "@/lib/vocab";
 import { track } from "@/lib/track";
-import { BOT_USERNAME } from "@/lib/accountRules";
 import { calcTelegramUrl } from "@/lib/calcStart";
 
 type Currency = "uzs" | "usd";
@@ -29,7 +28,8 @@ export type PlanCard = {
   plotSotix: number;
   cover: { url: string; position: string; lqip?: string };
 };
-type Extras = { usd: Rate; images: StyleImages; plans: PlanCard[]; phone: string };
+/** `bot`: the Telegram bot customers talk to (lib/customerBot.ts) — «Hisob-kitobni Telegramga yuborish» opens it. */
+type Extras = { usd: Rate; images: StyleImages; plans: PlanCard[]; phone: string; bot: string };
 
 /** One question per screen, in this order. */
 const STEPS = ["plot", "area", "floors", "style", "walls", "roof", "finish", "extras"] as const;
@@ -63,7 +63,7 @@ export function CostCalculatorFromUrl(props: Extras) {
   return <CostCalculator {...props} start={start} />;
 }
 
-export function CostCalculator({ usd, images, plans, phone, start }: Extras & { start?: Start }) {
+export function CostCalculator({ usd, images, plans, phone, bot, start }: Extras & { start?: Start }) {
   const t = useTranslations("calc");
   const locale = useLocale() as Locale;
   const [input, setInput] = useState<CostInput>(start?.input ?? DEFAULT_INPUT);
@@ -84,7 +84,7 @@ export function CostCalculator({ usd, images, plans, phone, start }: Extras & { 
   // The short "calculating" moment before the price appears.
   useEffect(() => {
     if (view.kind !== "calculating") return;
-    const id = window.setTimeout(() => setView({ kind: "result" }), reducedMotion() ? 0 : 1400);
+    const id = window.setTimeout(() => setView({ kind: "result" }), reducedMotion() ? 0 : 750);
     return () => window.clearTimeout(id);
   }, [view.kind]);
 
@@ -140,7 +140,7 @@ export function CostCalculator({ usd, images, plans, phone, start }: Extras & { 
       {view.kind === "calculating" && <Calculating />}
       {view.kind === "result" && (
         <ResultView
-          input={input} result={result} usd={usd} locale={locale} currency={currency} plans={plans} phone={phone}
+          input={input} result={result} usd={usd} locale={locale} currency={currency} plans={plans} phone={phone} bot={bot}
           setCurrency={setCurrency} edit={edit} restart={restart} t={t}
           apply={(change) => setInput((prev) => ({ ...prev, ...change }))}
         />
@@ -378,8 +378,8 @@ function Calculating() {
 
 // ───────────────────────────── The price ─────────────────────────────
 
-function ResultView({ input, result, usd, locale, currency, plans, phone, setCurrency, edit, restart, apply, t }: {
-  input: CostInput; result: CostResult; usd: Rate; locale: Locale; currency: Currency; plans: PlanCard[]; phone: string;
+function ResultView({ input, result, usd, locale, currency, plans, phone, bot, setCurrency, edit, restart, apply, t }: {
+  input: CostInput; result: CostResult; usd: Rate; locale: Locale; currency: Currency; plans: PlanCard[]; phone: string; bot: string;
   setCurrency: (currency: Currency) => void; edit: (step: StepId) => void; restart: () => void;
   apply: (change: Partial<CostInput>) => void;
   t: ReturnType<typeof useTranslations<"calc">>;
@@ -392,7 +392,7 @@ function ResultView({ input, result, usd, locale, currency, plans, phone, setCur
   const matches = matchPlans(plans, input);
   const extras = result.stages.find((stage) => stage.id === "extra")?.totalUzs ?? 0;
   // «Telegramga yuborish»: the whole calculation rides in the bot's start link (lib/calcStart.ts).
-  const telegramUrl = calcTelegramUrl(BOT_USERNAME, input, result.totalUzs, locale);
+  const telegramUrl = calcTelegramUrl(bot, input, result.totalUzs, locale);
   const split = [
     { key: "materials", value: result.materialsUzs + result.bothUzs, className: "bg-gold" },
     { key: "labour", value: result.labourUzs, className: "bg-paper" },
@@ -748,7 +748,7 @@ function useCountUp(value: number) {
     }
     const start = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 1000);
+      const p = Math.min(1, (now - start) / 650);
       setShown(p < 1 ? target.current * (1 - Math.pow(1 - p, 3)) : null);
       if (p < 1) frame = requestAnimationFrame(tick);
     };

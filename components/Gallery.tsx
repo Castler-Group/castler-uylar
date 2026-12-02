@@ -26,6 +26,8 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
   const [open, setOpen] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  // The photo the full screen opened on: only it may start as a blur (the rest are fetched ahead).
+  const [openedAt, setOpenedAt] = useState(0);
   const thumbs = useRef<HTMLDivElement>(null);
   const count = images.length;
   const current = images[index];
@@ -47,19 +49,24 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
     }
   }, [index]);
 
+  // The photos either side are fetched ahead (both directions, the next two forward), so a swipe
+  // shows the next photo at once instead of a blur.
   useEffect(() => {
     if (count < 2) return;
-    const next = images[(index + 1) % count];
-    const { props } = getImageProps(
-      open
-        ? { src: next.url, alt: "", fill: true, sizes: fullscreenSizes(next), quality: 70 }
-        : { src: next.url, alt: "", fill: true, sizes: GALLERY_SIZES },
-    );
-    const warm = new window.Image();
-    warm.fetchPriority = "low";
-    warm.sizes = props.sizes ?? "";
-    warm.srcset = props.srcSet ?? "";
-    warm.src = props.src;
+    const around = [...new Set([1, -1, 2].map((d) => (index + d + count) % count))].filter((i) => i !== index);
+    around.forEach((i, n) => {
+      const img = images[i];
+      const { props } = getImageProps(
+        open
+          ? { src: img.url, alt: "", fill: true, sizes: fullscreenSizes(img), quality: 70 }
+          : { src: img.url, alt: "", fill: true, sizes: GALLERY_SIZES },
+      );
+      const warm = new window.Image();
+      warm.fetchPriority = n < 2 ? "auto" : "low";
+      warm.sizes = props.sizes ?? "";
+      warm.srcset = props.srcSet ?? "";
+      warm.src = props.src;
+    });
   }, [count, images, index, open]);
 
   const arrowCls =
@@ -78,7 +85,7 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
         <button
           ref={opener}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => { setOpenedAt(index); setOpen(true); }}
           aria-label={t("enlarge")}
           className="absolute inset-0 cursor-zoom-in"
         >
@@ -89,7 +96,7 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
             fill
             fetchPriority={index === 0 ? "high" : "auto"}
             sizes={GALLERY_SIZES}
-            placeholder={current.lqip ? "blur" : "empty"}
+            placeholder={index === 0 && current.lqip ? "blur" : "empty"}
             blurDataURL={current.lqip}
             style={fillsBox(current) ? { objectPosition: current.position } : undefined}
             className={`gallery-photo ${fillsBox(current) ? "object-cover" : "object-contain"}`}
@@ -184,7 +191,7 @@ export function Gallery({ images, title, alts }: { images: Img[]; title: string;
                 loading="eager"
                 sizes={fullscreenSizes(current)}
                 quality={70}
-                placeholder={current.lqip ? "blur" : "empty"}
+                placeholder={index === openedAt && current.lqip ? "blur" : "empty"}
                 blurDataURL={current.lqip}
                 className="pointer-events-none object-contain"
                 draggable={false}

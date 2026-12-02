@@ -12,6 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return calculatorMetadata("uz");
 }
 
+// Re-read every minute: the dollar rate and which Telegram bot the calculator opens (lib/customerBot.ts).
+export const revalidate = 60;
+
 export default async function Page({ params }: Props) {
   const { locale } = await params;
   return <CalculatorPage locale={locale} slugLocale="uz" />;

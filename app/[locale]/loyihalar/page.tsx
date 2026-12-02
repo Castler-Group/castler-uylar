@@ -69,8 +69,8 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
               <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
                 <div className="hidden lg:block" />
                 <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
-                  {summaries.map((h) => (
-                    <HouseCard key={h.code} house={h} />
+                  {summaries.map((h, i) => (
+                    <HouseCard key={h.code} house={h} priority={i < 4} />
                   ))}
                 </div>
               </div>
@@ -94,9 +94,6 @@ export default async function CatalogPage({ params }: { params: Promise<{ locale
             <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <Link className="font-bold underline underline-offset-4" href="/browse/collections">
                 {browse("collections")} →
-              </Link>
-              <Link className="font-bold underline underline-offset-4" href="/#finder">
-                {browse("describeMode")} →
               </Link>
             </p>
             {/* Uzbek Cyrillic — many people still search «уй лойиҳалари». */}

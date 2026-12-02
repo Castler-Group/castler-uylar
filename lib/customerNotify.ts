@@ -2,14 +2,21 @@ import "server-only";
 
 import { PACKAGE_LABEL_RU, PACKAGE_LABEL_UZ, type PackageId } from "./packages";
 import { SITE_URL } from "./site";
+import { customerBot } from "./customerBot";
 
 /**
- * A private message to a site customer from @castler_salesbot (the bot they
- * signed in with, so it may write to them). Returns false instead of throwing.
+ * A private message to a site customer from «Castler Uylar», the customers'
+ * bot (lib/customerBot.ts). Someone who only ever talked to @castler_salesbot
+ * (before the customers' bot existed) can't be written to by it — then the
+ * old bot tries. Returns false instead of throwing.
  */
 export async function tellCustomer(telegramUserId: number, html: string): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) return false;
+  const tokens = [...new Set([(await customerBot()).token, process.env.TELEGRAM_BOT_TOKEN].filter((t): t is string => Boolean(t)))];
+  for (const token of tokens) if (await sendAs(token, telegramUserId, html)) return true;
+  return false;
+}
+
+async function sendAs(token: string, telegramUserId: number, html: string): Promise<boolean> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",

@@ -154,7 +154,8 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
 
   return (
     <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
-      <aside aria-label={t("title")} className="hidden lg:block">
+      {/* Pinned: the filters stay in view while the list scrolls (a tall panel scrolls on its own). */}
+      <aside aria-label={t("title")} className="catalog-filters hidden lg:block">
         {panel}
       </aside>
 
@@ -226,7 +227,7 @@ export function Catalog({ houses, emptyAction }: { houses: HouseSummary[]; empty
         {results.length > 0 ? (
           <div className="stagger mt-5 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
             {results.map((h, i) => (
-              <HouseCard key={h.code} house={h} priority={i < 3} />
+              <HouseCard key={h.code} house={h} priority={i < 4} />
             ))}
           </div>
         ) : (

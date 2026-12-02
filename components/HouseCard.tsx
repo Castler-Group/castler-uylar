@@ -39,7 +39,7 @@ export function HouseCard({ house, priority = false }: { house: HouseSummary; pr
             sizes="(min-width: 1280px) 392px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, calc(50vw - 22px)"
             placeholder={house.cover.lqip ? "blur" : "empty"} blurDataURL={house.cover.lqip}
             style={{ objectPosition: house.cover.position }}
-            className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.025]" />
+            className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.045]" />
           {(house.isSample || house.individual) && <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-center gap-2 sm:inset-x-3 sm:top-3">
             {house.isSample && <span className="rounded-sm bg-ink px-2 py-1 text-[10px] font-black tracking-wide text-white uppercase">
               {t("sample")}

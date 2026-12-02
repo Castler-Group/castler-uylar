@@ -179,11 +179,11 @@
    which arrives ready-made — see PageEntrance), card grids pop in one after
    another, sections ease in as they scroll into view, and pop-ups slide. */
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(22px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
 @keyframes pop-in {
-  from { opacity: 0; transform: translateY(18px) scale(.955); }
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
   to { opacity: 1; transform: none; }
 }
 @keyframes fade-in {
@@ -213,43 +213,31 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .page-entrance[data-motion="on"] {
-    animation: rise-in 560ms cubic-bezier(.22, .8, .3, 1) backwards;
+    animation: rise-in 260ms cubic-bezier(.22, .8, .3, 1) backwards;
   }
 
   /* Card grids: each card pops up a beat after the one before it. On a page
      change the whole grid staggers; when a filter adds cards, those pop in. */
   .page-entrance[data-motion="on"] .stagger > *,
   .stagger-always > * {
-    animation: pop-in 620ms cubic-bezier(.22, .8, .3, 1) backwards;
+    animation: pop-in 320ms cubic-bezier(.22, .8, .3, 1) backwards;
   }
-  .stagger > :nth-child(1) { animation-delay: 80ms; }
-  .stagger > :nth-child(2) { animation-delay: 150ms; }
-  .stagger > :nth-child(3) { animation-delay: 220ms; }
-  .stagger > :nth-child(4) { animation-delay: 290ms; }
-  .stagger > :nth-child(5) { animation-delay: 360ms; }
-  .stagger > :nth-child(6) { animation-delay: 430ms; }
-  .stagger > :nth-child(n + 7) { animation-delay: 480ms; }
+  .stagger > :nth-child(2) { animation-delay: 35ms; }
+  .stagger > :nth-child(3) { animation-delay: 70ms; }
+  .stagger > :nth-child(4) { animation-delay: 105ms; }
+  .stagger > :nth-child(5) { animation-delay: 140ms; }
+  .stagger > :nth-child(6) { animation-delay: 175ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 200ms; }
 
   /* The big home-page headline and search box ease in on the very first
      visit too (they are plain server HTML, so nothing flashes). */
   .page-entrance[data-motion="off"] .reference-home .hero .wrap > * {
-    animation: rise-in 800ms cubic-bezier(.22, .8, .3, 1) backwards;
+    animation: rise-in 380ms cubic-bezier(.22, .8, .3, 1) backwards;
   }
-  .page-entrance[data-motion="off"] .reference-home .hero .wrap > :nth-child(2) { animation-delay: 90ms; }
-  .page-entrance[data-motion="off"] .reference-home .hero .wrap > :nth-child(3) { animation-delay: 190ms; }
-  .page-entrance[data-motion="off"] .reference-home .hero .wrap > :nth-child(4) { animation-delay: 300ms; }
+  .page-entrance[data-motion="off"] .reference-home .hero .wrap > :nth-child(2) { animation-delay: 60ms; }
 
-  /* Sections ease in as they scroll into view. Browsers without scroll-driven
-     animations simply show them (nothing is ever hidden). */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise-in linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 38%;
-    }
-  }
 
-  .gallery-photo { animation: fade-in 320ms ease-out; }
+  .gallery-photo { animation: fade-in 140ms ease-out; }
 
   /* Pop-ups: the dark backdrop fades, the panel slides up from the bottom. */
   .anim-overlay[data-state="open"] { animation: fade-in 220ms ease-out; }
@@ -376,14 +364,52 @@ body:has(.action-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom))
 }
 @keyframes calc-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
-  .calc-enter { animation: rise-in 420ms cubic-bezier(.22, .8, .3, 1) backwards; }
-  .calc-ticker > li { animation: fade-in 300ms ease backwards; }
-  .calc-ticker > li:nth-child(2) { animation-delay: 300ms; }
-  .calc-ticker > li:nth-child(3) { animation-delay: 600ms; }
-  .calc-ticker > li:nth-child(4) { animation-delay: 900ms; }
+  .calc-enter { animation: rise-in 240ms cubic-bezier(.22, .8, .3, 1) backwards; }
+  .calc-ticker > li { animation: fade-in 180ms ease backwards; }
+  .calc-ticker > li:nth-child(2) { animation-delay: 150ms; }
+  .calc-ticker > li:nth-child(3) { animation-delay: 300ms; }
+  .calc-ticker > li:nth-child(4) { animation-delay: 450ms; }
 }
 @media (prefers-reduced-motion: reduce) {
   .calc-option, .calc-tick, .calc-chip { transition: none; }
   .calc-option:hover { transform: none; }
   .calc-spinner { animation: none; }
+}
+
+/* Catalog filters (desktop): pinned beside the list; a panel taller than the
+   screen scrolls on its own. */
+@media (min-width: 1024px) {
+  .catalog-filters {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+    scrollbar-width: thin;
+  }
+}
+
+/* ───────────── Scroll and press ─────────────
+   Scrolling: what starts below the screen waits hidden and rises in when it
+   comes into view, a section's heading, text and cards one after another
+   (components/ScrollReveal.tsx sets data-reveal, then removes it). */
+html [data-reveal="wait"] { opacity: 0; transform: translateY(26px); }
+html [data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms), transform 520ms cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms);
+}
+/* Pressing: whatever you tap gives a little, at once. */
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .btn, .catalog-chip, .calc-chip, .chips a, .inline-links a, .mast-account, .mast-cart, .mast-call, .menu, .reference-search button):active {
+    transform: scale(.95);
+    transition: transform 90ms ease-out;
+  }
+  :is(.card, .lift, .collection, .portfolio a, .calc-option):active {
+    transform: scale(.975);
+    transition: transform 110ms ease-out;
+  }
 }

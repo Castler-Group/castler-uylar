@@ -5,6 +5,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { PageEntrance } from "@/components/PageEntrance";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { Header } from "@/components/Header";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
@@ -78,6 +79,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <Header />
           <main className="flex-1"><PageEntrance>{children}</PageEntrance></main>
+          <ScrollReveal />
           <Footer />
         </NextIntlClientProvider>
         <Analytics />

@@ -13,6 +13,7 @@ import { getHouses, getSettings } from "@/lib/houses";
 import { absoluteUrl, breadcrumbLd, faqLd, housePath, pageMetadata } from "@/lib/seo";
 import { MAIN_SITE_URL } from "@/lib/site";
 import { CostCalculator, CostCalculatorFromUrl, type PlanCard, type StyleImages } from "./CostCalculator";
+import { customerBot } from "@/lib/customerBot";
 import { MATERIAL_KINDS, MATERIAL_PAGE, MATERIAL_TEXT, materialPath } from "@/content/materials";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "./JsonLd";
@@ -47,6 +48,7 @@ export async function CalculatorPage({ locale: raw, slugLocale }: { locale: stri
     getTranslations("calcSeo"), getTranslations("calc"), getTranslations("nav"), getTranslations("browse"),
     getHouses(locale), getSettings(locale), getUsdRate(),
   ]);
+  const bot = (await customerBot()).username;
 
   // Real catalog houses (never the "Namuna" samples), for "best fit for your land".
   const plans: PlanCard[] = houses.filter((house) => !house.isSample).map((house) => ({
@@ -103,8 +105,8 @@ export async function CalculatorPage({ locale: raw, slugLocale }: { locale: stri
       <PageHeader title={t("h1")} subtitle={browse("costIntro")} crumbs={[{ label: nav("home"), href: "/" }, { label: browse("cost") }]} />
 
       <section className="mx-auto max-w-[1280px] px-4 py-12 md:px-8">
-        <Suspense fallback={<CostCalculator usd={usd} images={images} plans={plans} phone={settings.phone} />}>
-          <CostCalculatorFromUrl usd={usd} images={images} plans={plans} phone={settings.phone} />
+        <Suspense fallback={<CostCalculator usd={usd} images={images} plans={plans} phone={settings.phone} bot={bot} />}>
+          <CostCalculatorFromUrl usd={usd} images={images} plans={plans} phone={settings.phone} bot={bot} />
         </Suspense>
       </section>
 
