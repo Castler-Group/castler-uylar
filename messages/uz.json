@@ -462,6 +462,10 @@
     "houseText": "Kalkulyator shu loyihaning maydoni, qavatlari va uslubi bilan ochiladi — yana 4 ta savol qoladi.",
     "yourAnswers": "Javoblaringiz",
     "ctaJump": "Castler bilan loyihalash",
+    "telegramShort": "Telegramga yuborish",
+    "telegramCta": "Hisob-kitobni Telegramga yuborish",
+    "telegramOr": "yoki",
+    "telegramHint": "Raqam yozish shart emas: hisobingiz Telegramda @castler_salesbot’ga keladi, raqamingizni o‘sha yerda bitta tugma bilan yuborasiz.",
     "saveTitle": "Narxni qanday kamaytirish mumkin",
     "saveHint": "Bitta javobni o‘zgartirsangiz, shuncha tejaysiz. Bosing — narx darhol qayta hisoblanadi.",
     "save": {

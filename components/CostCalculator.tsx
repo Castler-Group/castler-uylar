@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { LeadForm } from "./LeadForm";
+import { TelegramIcon } from "./icons";
 import {
   cheaperOptions, computeCost, DEFAULT_INPUT, FLOOR_CHOICES, inputFromParams, RANGE,
   type CostInput, type CostResult, type Floors, type Line, type Stage, type Style,
@@ -14,6 +15,8 @@ import { PRICES_AS_OF, SOURCES, type L } from "@/lib/buildCost/prices";
 import { formatNumber } from "@/lib/format";
 import { STYLES } from "@/lib/vocab";
 import { track } from "@/lib/track";
+import { BOT_USERNAME } from "@/lib/accountRules";
+import { calcTelegramUrl } from "@/lib/calcStart";
 
 type Currency = "uzs" | "usd";
 type Rate = { rate: number; date: string };
@@ -388,6 +391,8 @@ function ResultView({ input, result, usd, locale, currency, plans, phone, setCur
   const savings = cheaperOptions(input);
   const matches = matchPlans(plans, input);
   const extras = result.stages.find((stage) => stage.id === "extra")?.totalUzs ?? 0;
+  // «Telegramga yuborish»: the whole calculation rides in the bot's start link (lib/calcStart.ts).
+  const telegramUrl = calcTelegramUrl(BOT_USERNAME, input, result.totalUzs, locale);
   const split = [
     { key: "materials", value: result.materialsUzs + result.bothUzs, className: "bg-gold" },
     { key: "labour", value: result.labourUzs, className: "bg-paper" },
@@ -456,6 +461,9 @@ function ResultView({ input, result, usd, locale, currency, plans, phone, setCur
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href="#calc-breakdown" className="text-[14px] font-semibold text-paper/80 underline-offset-4 hover:text-paper hover:underline">{t("ctaDetails")} ↓</a>
+            <a href={telegramUrl} target="_blank" rel="noopener" className="btn whitespace-normal border border-line-on-ink text-center text-paper hover:border-paper/60 hover:bg-paper/5">
+              <TelegramIcon className="h-4 w-4" />{t("telegramShort")}
+            </a>
             <a href="#calc-lead" className="btn bg-accent text-[#21150e] hover:bg-accent-hover">{t("ctaJump")} ↓</a>
           </div>
         </div>
@@ -478,6 +486,13 @@ function ResultView({ input, result, usd, locale, currency, plans, phone, setCur
         </div>
         <div className="rounded-xl bg-paper p-5 text-ink shadow-[0_16px_40px_-28px_rgb(26_29_22/0.45)] md:p-6">
           <LeadForm calc={answersQuery(input)} phone={phone} />
+          <div className="my-5 flex items-center gap-3 text-[13px] text-ink-soft">
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />{t("telegramOr")}<span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+          <a href={telegramUrl} target="_blank" rel="noopener" className="btn w-full whitespace-normal border border-line px-4 py-4 text-center text-ink hover:border-ink">
+            <TelegramIcon className="h-5 w-5 text-[#229ED9]" />{t("telegramCta")}
+          </a>
+          <p className="mt-2.5 text-[13px] text-ink-soft">{t("telegramHint")}</p>
         </div>
       </section>
 
