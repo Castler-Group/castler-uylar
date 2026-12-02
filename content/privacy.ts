@@ -60,7 +60,7 @@ export const PRIVACY_TEXT: Record<Locale, { title: string; description: string; 
         h: "Kimlar ko‘radi",
         list: [
           "Castler xodimlari: so‘rovlar jamoamizning yopiq Telegram guruhiga yuboriladi va buyurtmalar ro‘yxatida saqlanadi; sotuvni jamoa belgilaydi.",
-          "Xizmat ko‘rsatuvchilar: Vercel (sayt xostingi), Supabase (statistika, hisoblar, buyurtmalar va loyiha hujjatlari bazasi), Sanity (sayt mazmuni va rasmlari), Telegram (kirish, so‘rovlarni jamoaga yetkazish va sizga xabar berish — @castler_salesbot). Ularning serverlari O‘zbekistondan tashqarida joylashgan bo‘lishi mumkin.",
+          "Xizmat ko‘rsatuvchilar: Vercel (sayt xostingi), Supabase (statistika, hisoblar, buyurtmalar va loyiha hujjatlari bazasi), Sanity (sayt mazmuni va rasmlari), Telegram (kirish, so‘rovlarni jamoaga yetkazish va sizga xabar berish — @castler_uylar_bot). Ularning serverlari O‘zbekistondan tashqarida joylashgan bo‘lishi mumkin.",
           "Qonun talab qilgan hollarda — vakolatli davlat organlari.",
         ],
       },
@@ -121,7 +121,7 @@ export const PRIVACY_TEXT: Record<Locale, { title: string; description: string; 
         h: "Кому передаются данные",
         list: [
           "Сотрудникам Castler: заявки приходят в закрытую Telegram-группу нашей команды и хранятся в списке заказов; продажу отмечает команда.",
-          "Сервисам, которые обслуживают сайт: Vercel (хостинг), Supabase (база статистики, аккаунтов, заказов и документов проектов), Sanity (содержимое сайта и изображения), Telegram (вход, доставка заявок команде и сообщения вам — @castler_salesbot). Их серверы могут находиться за пределами Узбекистана.",
+          "Сервисам, которые обслуживают сайт: Vercel (хостинг), Supabase (база статистики, аккаунтов, заказов и документов проектов), Sanity (содержимое сайта и изображения), Telegram (вход, доставка заявок команде и сообщения вам — @castler_uylar_bot). Их серверы могут находиться за пределами Узбекистана.",
           "Уполномоченным государственным органам — в случаях, предусмотренных законом.",
         ],
       },

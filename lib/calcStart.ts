@@ -1,6 +1,6 @@
 /**
  * «Telegramga yuborish» on the building-cost calculator. The whole answer
- * travels in @castler_salesbot's start link (Telegram allows 64 characters of
+ * travels in the customers' bot's start link (Telegram allows 64 characters of
  * A–Z a–z 0–9 _ -), so the site stores nothing:
  *
  *   c1_<area m²>_<floors×10>_<style><walls><roof><finish><basement><fence><paving>_<plot sotix×10>_<total mln so‘m>_<u|r>

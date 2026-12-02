@@ -465,7 +465,7 @@
     "telegramShort": "Telegramga yuborish",
     "telegramCta": "Hisob-kitobni Telegramga yuborish",
     "telegramOr": "yoki",
-    "telegramHint": "Raqam yozish shart emas: hisobingiz Telegramda @castler_salesbot’ga keladi, raqamingizni o‘sha yerda bitta tugma bilan yuborasiz.",
+    "telegramHint": "Raqam yozish shart emas: hisobingiz Telegramda @castler_uylar_bot’ga keladi, raqamingizni o‘sha yerda bitta tugma bilan yuborasiz.",
     "saveTitle": "Narxni qanday kamaytirish mumkin",
     "saveHint": "Bitta javobni o‘zgartirsangiz, shuncha tejaysiz. Bosing — narx darhol qayta hisoblanadi.",
     "save": {
@@ -536,7 +536,7 @@
     "signInNote": "Hisob birinchi kirishda o‘zi yaratiladi. Parol kerak emas.",
     "preparing": "Tayyorlanmoqda…",
     "waitingTitle": "Telegramda tasdiqlang",
-    "waitingText": "@castler_salesbot botida telefon raqamingizni yuboring yoki «Tasdiqlash»ni bosing. Keyin shu sahifaga qayting — kabinet o‘zi ochiladi.",
+    "waitingText": "@castler_uylar_bot botida telefon raqamingizni yuboring yoki «Tasdiqlash»ni bosing. Keyin shu sahifaga qayting — kabinet o‘zi ochiladi.",
     "codeLabel": "Kod",
     "codeHint": "Botdagi kod shu bilan bir xil bo‘lishi kerak.",
     "openAgain": "Telegramni yana ochish",
@@ -558,7 +558,7 @@
     "requestCancelled": "Yopilgan",
     "requestIndividual": "Individual loyiha",
     "requestsHint": "Jamoamiz siz bilan bog‘lanadi. Shoshilinch bo‘lsa: {phone}.",
-    "help": "Savolingiz bo‘lsa, @castler_salesbot ga yozing yoki qo‘ng‘iroq qiling: {phone}."
+    "help": "Savolingiz bo‘lsa, @castler_uylar_bot ga yozing yoki qo‘ng‘iroq qiling: {phone}."
   },
   "packages": {
     "legend": "Hujjatlar to‘plami",
