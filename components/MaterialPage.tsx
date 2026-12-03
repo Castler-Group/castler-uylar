@@ -47,15 +47,15 @@ function faqFor(kind: MaterialKind, locale: Locale, som: string): Faq[] {
           { q: "Сколько кирпича в 1 м² кладки?", a: `Для кирпича ${BRICK_SIZE} мм со швами 10 мм: стена в полкирпича (12 см) — ${half} шт, в 1 кирпич (25 см) — ${one}, в 1,5 кирпича (38 см) — ${oneHalf}, в 2 кирпича (51 см) — ${two} шт. Добавьте 5 % на бой.` },
           { q: "Сколько кирпича в 1 м³ кладки?", a: `Около ${BRICKS_PER_M3} штук с учётом швов раствора.` },
           { q: "Какой размер у кирпича?", a: `Стандартный жжёный кирпич — ${BRICK_SIZE} мм. Калькулятор считает по этому размеру.` },
-          { q: "Сколько стоит 1 м² кирпичной стены?", a: `Стена в 1,5 кирпича по ценам Намангана: около ${money(per100(m2.totalUzs))} за 1 м² — кирпич, цемент, песок и работа мастера. Без работы — ${money(per100(m2.materialsUzs))}.` },
-          { q: "Сколько стоит кладка кирпича?", a: `Калькулятор считает работу поштучно: около ${f(labour)} сум за кирпич (ориентировочно, Наманган). 1 м² стены в 1,5 кирпича — около ${money(per100(m2.labourUzs))}.` },
+          { q: "Сколько стоит 1 м² кирпичной стены?", a: `Стена в 1,5 кирпича по рыночным ценам: около ${money(per100(m2.totalUzs))} за 1 м² — кирпич, цемент, песок и работа мастера. Без работы — ${money(per100(m2.materialsUzs))}.` },
+          { q: "Сколько стоит кладка кирпича?", a: `Калькулятор считает работу поштучно: около ${f(labour)} сум за кирпич (ориентировочно). 1 м² стены в 1,5 кирпича — около ${money(per100(m2.labourUzs))}.` },
         ]
       : [
           { q: "1 m² devorga nechta g‘isht ketadi?", a: `${BRICK_SIZE} mm g‘isht, 10 mm chok bilan: yarim g‘isht devor (12 sm) — ${half} dona, 1 g‘isht (25 sm) — ${one}, 1,5 g‘isht (38 sm) — ${oneHalf}, 2 g‘isht (51 sm) — ${two} dona. Sinishiga 5 % qo‘shing.` },
           { q: "1 m³ devorga nechta g‘isht ketadi?", a: `Choklari bilan taxminan ${BRICKS_PER_M3} dona.` },
           { q: "G‘isht o‘lchami qancha?", a: `Standart pishgan g‘isht — ${BRICK_SIZE} mm. Kalkulyator shu o‘lcham bo‘yicha hisoblaydi.` },
-          { q: "1 m² g‘isht devor qancha turadi?", a: `1,5 g‘isht qalinlikdagi devor Namangan narxlarida: 1 m² taxminan ${money(per100(m2.totalUzs))} — g‘isht, sement, qum va usta haqi bilan. Usta haqisiz — ${money(per100(m2.materialsUzs))}.` },
-          { q: "G‘isht terish narxi qancha?", a: `Kalkulyator usta haqini dona hisobida oladi: 1 g‘isht — taxminan ${f(labour)} so‘m (Namangan). 1,5 g‘isht devorda 1 m² uchun — taxminan ${money(per100(m2.labourUzs))}.` },
+          { q: "1 m² g‘isht devor qancha turadi?", a: `1,5 g‘isht qalinlikdagi devor bozor narxlarida: 1 m² taxminan ${money(per100(m2.totalUzs))} — g‘isht, sement, qum va usta haqi bilan. Usta haqisiz — ${money(per100(m2.materialsUzs))}.` },
+          { q: "G‘isht terish narxi qancha?", a: `Kalkulyator usta haqini dona hisobida oladi: 1 g‘isht — taxminan ${f(labour)} so‘m. 1,5 g‘isht devorda 1 m² uchun — taxminan ${money(per100(m2.labourUzs))}.` },
         ];
   }
   if (kind === "block") {
@@ -69,14 +69,14 @@ function faqFor(kind: MaterialKind, locale: Locale, som: string): Faq[] {
           { q: "Сколько газоблока в 1 м³?", a: `Блоков ${BLOCK_SIZE} мм в кубе — ${perM3} шт (один блок — 0,036 м³).` },
           { q: "Сколько газоблока в 1 м² стены?", a: `Стена 20 см — ${m20} блока на 1 м², стена 30 см — ${m30}. Добавьте 5 % на подрезку и бой.` },
           { q: "Какой размер у газоблока?", a: `Самый ходовой — ${BLOCK_SIZE} мм. Калькулятор считает по этому размеру.` },
-          { q: "Сколько стоит газоблок?", a: `В Намангане — около ${f(price)} сум за блок ${BLOCK_SIZE} (на OLX от 9 000 до 16 000), то есть около ${f(Math.round((BLOCKS_PER_M3 * price) / 1000) * 1000)} сум за 1 м³.` },
+          { q: "Сколько стоит газоблок?", a: `Около ${f(price)} сум за блок ${BLOCK_SIZE} (на OLX от 9 000 до 16 000), то есть около ${f(Math.round((BLOCKS_PER_M3 * price) / 1000) * 1000)} сум за 1 м³.` },
           { q: "Газоблок или кирпич — что дешевле?", a: `1 м² стены из газоблока 30 см с работой — около ${f(per100(block.totalUzs))} сум, из кирпича в 1,5 кирпича (38 см) — около ${f(per100(brick.totalUzs))} сум. Кирпич прочнее и привычнее, газоблок легче и лучше держит тепло.` },
         ]
       : [
           { q: "1 m³ da nechta gazoblok bor?", a: `${BLOCK_SIZE} mm blokdan 1 kubda ${perM3} dona (bitta blok — 0,036 m³).` },
           { q: "1 m² devorga nechta gazoblok ketadi?", a: `20 sm devor — 1 m² ga ${m20} dona, 30 sm devor — ${m30} dona. Kesish va sinishiga 5 % qo‘shing.` },
           { q: "Gazoblok o‘lchami qancha?", a: `Eng ko‘p ishlatiladigani — ${BLOCK_SIZE} mm. Kalkulyator shu o‘lchamda hisoblaydi.` },
-          { q: "Gazoblok narxi qancha?", a: `Namanganda ${BLOCK_SIZE} blok taxminan ${f(price)} so‘m (OLX’da 9 000–16 000), ya’ni 1 m³ taxminan ${f(Math.round((BLOCKS_PER_M3 * price) / 1000) * 1000)} so‘m.` },
+          { q: "Gazoblok narxi qancha?", a: `${BLOCK_SIZE} blok taxminan ${f(price)} so‘m (OLX’da 9 000–16 000), ya’ni 1 m³ taxminan ${f(Math.round((BLOCKS_PER_M3 * price) / 1000) * 1000)} so‘m.` },
           { q: "Gazoblok yoki g‘isht — qaysi biri arzon?", a: `Usta haqi bilan 1 m² devor: 30 sm gazoblokdan — taxminan ${f(per100(block.totalUzs))} so‘m, 1,5 g‘isht (38 sm) dan — taxminan ${f(per100(brick.totalUzs))} so‘m. G‘isht mustahkam va odatiy, gazoblok yengil va issiqni yaxshi saqlaydi.` },
         ];
   }
@@ -89,14 +89,14 @@ function faqFor(kind: MaterialKind, locale: Locale, som: string): Faq[] {
         { q: "Пропорции бетона: цемент, песок, щебень", a: `По массе: М200 — ${m200.ratio}, М250 — ${m250.ratio}, М300 — ${m300.ratio}. Для 1 м³ М250: ${m250.cementKg} кг цемента, ${f(m250.sandM3)} м³ песка, ${f(m250.gravelM3)} м³ щебня и около ${m250.waterL} л воды.` },
         { q: "Сколько бетона получится из мешка цемента?", a: `Из одного мешка 50 кг: М200 — около ${bagM3(m200.cementKg)} м³, М250 — ${bagM3(m250.cementKg)} м³, М300 — ${bagM3(m300.cementKg)} м³.` },
         { q: "Сколько бетона нужно на фундамент?", a: `Например, ленточный фундамент под наружные стены дома 10 × 12 м: 44 м × 0,4 м × 1,2 м = ${f(example.volume)} м³; заказывайте ${f(example.order)} м³ с запасом 5 %.` },
-        { q: "Готовый бетон или замес на месте?", a: `Для этого фундамента из М250 по ценам Намангана: готовый бетон с арматурой и работой — около ${f(Math.round((example.ready?.totalUzs ?? 0) / 1e5) / 10)} млн сум, замес на месте — около ${f(Math.round(example.selfMix.totalUzs / 1e5) / 10)} млн сум. Заводской бетон ровнее по качеству и экономит время.` },
+        { q: "Готовый бетон или замес на месте?", a: `Для этого фундамента из М250 по рыночным ценам: готовый бетон с арматурой и работой — около ${f(Math.round((example.ready?.totalUzs ?? 0) / 1e5) / 10)} млн сум, замес на месте — около ${f(Math.round(example.selfMix.totalUzs / 1e5) / 10)} млн сум. Заводской бетон ровнее по качеству и экономит время.` },
       ]
     : [
         { q: "1 kub betonga qancha sement ketadi?", a: `M400 sementda: M200 — ${m200.cementKg} kg (${f(m200.bags)} qop), M250 — ${m250.cementKg} kg (${f(m250.bags)} qop), M300 — ${m300.cementKg} kg (${f(m300.bags)} qop).` },
         { q: "Beton tarkibi qanday: sement, qum, shag‘al?", a: `Og‘irlik bo‘yicha: M200 — ${m200.ratio}, M250 — ${m250.ratio}, M300 — ${m300.ratio}. 1 m³ M250 uchun: ${m250.cementKg} kg sement, ${f(m250.sandM3)} m³ qum, ${f(m250.gravelM3)} m³ shag‘al va taxminan ${m250.waterL} l suv.` },
         { q: "Bir qop sementdan qancha beton chiqadi?", a: `50 kg li bir qopdan: M200 — taxminan ${bagM3(m200.cementKg)} m³, M250 — ${bagM3(m250.cementKg)} m³, M300 — ${bagM3(m300.cementKg)} m³.` },
         { q: "Poydevorga qancha beton kerak?", a: `Masalan, 10 × 12 m uyning tashqi devorlari ostidagi lenta poydevor: 44 m × 0,4 m × 1,2 m = ${f(example.volume)} m³; 5 % zaxira bilan ${f(example.order)} m³ buyurtma qiling.` },
-        { q: "Tayyor beton yoki o‘zimiz aralashtiramizmi?", a: `Shu poydevor M250 dan, Namangan narxlarida: tayyor beton armatura va usta haqi bilan — taxminan ${f(Math.round((example.ready?.totalUzs ?? 0) / 1e5) / 10)} mln so‘m, o‘zingiz aralashtirsangiz — taxminan ${f(Math.round(example.selfMix.totalUzs / 1e5) / 10)} mln so‘m. Zavod betoni sifati bir xil va vaqtni tejaydi.` },
+        { q: "Tayyor beton yoki o‘zimiz aralashtiramizmi?", a: `Shu poydevor M250 dan, bozor narxlarida: tayyor beton armatura va usta haqi bilan — taxminan ${f(Math.round((example.ready?.totalUzs ?? 0) / 1e5) / 10)} mln so‘m, o‘zingiz aralashtirsangiz — taxminan ${f(Math.round(example.selfMix.totalUzs / 1e5) / 10)} mln so‘m. Zavod betoni sifati bir xil va vaqtni tejaydi.` },
       ];
 }
 

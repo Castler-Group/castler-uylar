@@ -21,8 +21,8 @@ export const MATERIAL_PAGE: Record<MaterialKind, { title: L; description: L; h1:
   brick: {
     title: { uz: "G‘isht hisoblash kalkulyatori — uyga qancha g‘isht kerak | Castler", ru: "Калькулятор кирпича на дом и стену — расчёт онлайн | Castler" },
     description: {
-      uz: "Uy yoki devor uchun qancha g‘isht, sement va qum kerakligini hisoblang: dona soni va narxi Namangan narxlarida, so‘m va dollarda. Bepul.",
-      ru: "Сколько кирпича нужно на стену или дом: количество, цемент и песок для раствора, стоимость по ценам Намангана в сумах и долларах. Бесплатно.",
+      uz: "Uy yoki devor uchun qancha g‘isht, sement va qum kerakligini hisoblang: dona soni va narxi bozor narxlarida, so‘m va dollarda. Bepul.",
+      ru: "Сколько кирпича нужно на стену или дом: количество, цемент и песок для раствора, стоимость по рыночным ценам в сумах и долларах. Бесплатно.",
     },
     h1: { uz: "G‘isht hisoblash kalkulyatori", ru: "Калькулятор кирпича" },
     short: { uz: "G‘isht", ru: "Кирпич" },
@@ -34,8 +34,8 @@ export const MATERIAL_PAGE: Record<MaterialKind, { title: L; description: L; h1:
   block: {
     title: { uz: "Gazoblok kalkulyatori: 1 m² va 1 m³ ga nechta blok | Castler", ru: "Калькулятор газоблока на дом — сколько блоков в кубе | Castler" },
     description: {
-      uz: "Devor yoki uy uchun qancha gazoblok, sement va qum kerakligini hisoblang: 600×300×200 blok, Namangan narxlarida so‘m va dollarda. Bepul.",
-      ru: "Сколько газоблока нужно на дом или стену, сколько блоков в кубе и в 1 м²: блок 600×300×200, цены Намангана в сумах и долларах. Бесплатно.",
+      uz: "Devor yoki uy uchun qancha gazoblok, sement va qum kerakligini hisoblang: 600×300×200 blok, bozor narxlarida so‘m va dollarda. Bepul.",
+      ru: "Сколько газоблока нужно на дом или стену, сколько блоков в кубе и в 1 м²: блок 600×300×200, рыночные цены в сумах и долларах. Бесплатно.",
     },
     h1: { uz: "Gazoblok hisoblash kalkulyatori", ru: "Калькулятор газоблока" },
     short: { uz: "Gazoblok", ru: "Газоблок" },

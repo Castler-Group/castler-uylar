@@ -368,7 +368,7 @@
       "style": "Qaysi uslubda?",
       "styleHint": "Uslub fasad va derazalar narxiga ta’sir qiladi.",
       "walls": "Devorlar nimadan quriladi?",
-      "wallsHint": "Namanganda ikkalasi ham keng tarqalgan.",
+      "wallsHint": "Ikkalasi ham keng tarqalgan.",
       "roof": "Tom qanday bo‘ladi?",
       "roofHint": "Tom shakli material va ish hajmini o‘zgartiradi.",
       "finish": "Qaysi bosqichgacha hisoblaymiz?",
@@ -453,10 +453,10 @@
     "legendEstimate": "taxminiy narx",
     "usta": "Usta",
     "geometry": "Hisob uchun olingan o‘lchamlar: uy izi {footprint} m², tashqi devor uzunligi {perimeter} m, qavat balandligi {height} m, derazalar {windows} m².",
-    "sources": "Narxlar qayerdan olingan",
+    "sources": "Hisob haqida",
     "asOf": "Narxlar: {date}. Dollar kursi: {rate} so‘m (Markaziy bank, {rateDate}).",
-    "note": "Bu dastlabki hisob. Aniq narx loyiha chizmalari, yer sharoiti va siz tanlagan materiallarga qarab smetada hisoblanadi. «Taxminiy» belgisi bor narxlar quruvchilar bilan aniqlashtiriladi.",
-    "teaser": "8 ta savolga javob bering — beton, armatura, g‘isht, deraza va usta haqigacha har bir xarajatni Namangan narxlarida hisoblab, yeringizga eng mos loyihalarni tanlab beramiz.",
+    "note": "Bu taxminiy hisob: hudud, materiallar va ustalarga qarab real narx ±15 % farq qilishi mumkin. Aniq narx loyiha chizmalari, yer sharoiti va siz tanlagan materiallarga qarab smetada hisoblanadi. «Taxminiy» belgisi bor narxlar quruvchilar bilan aniqlashtiriladi.",
+    "teaser": "8 ta savolga javob bering — beton, armatura, g‘isht, deraza va usta haqigacha har bir xarajatni bozor narxlarida hisoblab, yeringizga eng mos loyihalarni tanlab beramiz.",
     "open": "Hisoblashni boshlash",
     "houseLink": "Shu uyni qurish narxini hisoblash",
     "houseText": "Kalkulyator shu loyihaning maydoni, qavatlari va uslubi bilan ochiladi — yana 4 ta savol qoladi.",
@@ -507,7 +507,7 @@
     "title": "Qurilish kalkulyatori: uy qurish narxi 2026 | Castler Uylar",
     "description": "Uy qurish uchun qancha pul ketadi? Bepul qurilish kalkulyatori: beton, armatura, g‘isht, deraza va usta haqigacha har bir xarajat so‘m va dollarda.",
     "h1": "Qurilish kalkulyatori: uy qurish narxi",
-    "tableTitle": "Namanganda uy qurish narxi — 2026",
+    "tableTitle": "Uy qurish narxi — 2026",
     "tableIntro": "Pishgan g‘isht, qiya tom va zamonaviy fasadli uy uchun kalkulyatorning o‘zi hisoblagan narxlar. O‘z uyingizni yuqoridagi kalkulyatorda hisoblang.",
     "tableHouse": "Uy",
     "tableRow": "{area} m², {floors} qavat",
@@ -515,7 +515,7 @@
     "faqTitle": "Ko‘p so‘raladigan savollar",
     "faq": {
       "q1": "Uy qurish uchun qancha pul ketadi?",
-      "a1": "Masalan, Namangan narxlarida 150 m² ikki qavatli g‘isht uy: qora karobka taxminan {shell}, qoralama pardoz bilan {rough}, kalit topshirish {turnkey} ({usd}). Aniq summa uslub, devor va tom turiga bog‘liq — o‘z uyingizni kalkulyatorda hisoblang.",
+      "a1": "Masalan, 150 m² ikki qavatli g‘isht uy: qora karobka taxminan {shell}, qoralama pardoz bilan {rough}, kalit topshirish {turnkey} ({usd}). Aniq summa uslub, devor va tom turiga bog‘liq — o‘z uyingizni kalkulyatorda hisoblang.",
       "q2": "1 m² uy qurish narxi qancha?",
       "a2": "150 m² ikki qavatli g‘isht uyda 1 m² narxi: qora karobka taxminan {shell} ({shellUsd}), kalit topshirish taxminan {turnkey} ({turnkeyUsd}).",
       "q3": "G‘isht yoki gazoblok — qaysi biri arzon?",
@@ -523,7 +523,7 @@
       "q4": "Kalkulyator hisobiga nimalar kiradi?",
       "a4": "Poydevor, devorlar va seysmik karkas, plitalar va zinapoya, tom, deraza va tashqi eshiklar. Tanlovingizga qarab — elektr, suv, isitish, suvoq, fasad, pol, bo‘yoq, hammomlar, yerto‘la, devor va darvoza. Har bir material va usta haqi alohida ko‘rsatiladi.",
       "q5": "Hisob qanchalik aniq?",
-      "a5": "Narxlar Namangan bozoridan olingan ({date}), dollar kursi — Markaziy bank kursi. Real smeta odatda ±15 % farq qiladi; aniq summa loyiha chizmalari va yeringiz bo‘yicha smetada hisoblanadi."
+      "a5": "Narxlar qurilish bozori narxlari asosida ({date}), dollar kursi — Markaziy bank kursi. Hudud, materiallar va ustalarga qarab real smeta ±15 % farq qilishi mumkin; aniq summa loyiha chizmalari va yeringiz bo‘yicha smetada hisoblanadi."
     }
   },
   "account": {

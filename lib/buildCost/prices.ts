@@ -28,7 +28,7 @@ const PC = { uz: "dona", ru: "шт" };
 const BAG = { uz: "qop", ru: "мешок" };
 const SET = { uz: "kompl.", ru: "компл." };
 
-export const PRICES_AS_OF = { uz: "2026-yil noyabr, Namangan", ru: "ноябрь 2026, Наманган" };
+export const PRICES_AS_OF = { uz: "2026-yil noyabr", ru: "ноябрь 2026" };
 
 /** Used only when the Central Bank's rate can't be fetched. */
 export const FALLBACK_USD = { rate: 12014.37, date: "14.11.2026" };
@@ -91,6 +91,7 @@ export const PRICES = {
 export type PriceId = keyof typeof PRICES;
 
 /** Where the "market" prices came from — shown under the calculator. */
+/** Where the prices were checked — kept for the team; not shown on the site (the owner asked, 2026-12-03, that visitors in other regions don't see the prices are Namangan's). */
 export const SOURCES: { label: L; url: string }[] = [
   { label: { uz: "OLX, Namangan viloyati: g‘isht 925–1 100, gazoblok 9 000–16 000 so‘m (2026-yil noyabr)", ru: "OLX, Наманганская обл.: кирпич 925–1 100, газоблок 9 000–16 000 сум (ноябрь 2026)" }, url: "https://www.olx.uz/oz/dom-i-sad/tovari-dlya-stroitelstva-remonta/kirpich-beton-penobloki/namangan/" },
   { label: { uz: "Prom.uz, Ibrat Beton (Namangan): beton M300 — 500 000 so‘mdan", ru: "Prom.uz, Ibrat Beton (Наманган): бетон М300 — от 500 000 сум" }, url: "https://www.prom.uz/uz/section/beton/" },

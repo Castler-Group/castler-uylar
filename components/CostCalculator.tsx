@@ -11,7 +11,7 @@ import {
   cheaperOptions, computeCost, DEFAULT_INPUT, FLOOR_CHOICES, inputFromParams, RANGE,
   type CostInput, type CostResult, type Floors, type Line, type Stage, type Style,
 } from "@/lib/buildCost/engine";
-import { PRICES_AS_OF, SOURCES, type L } from "@/lib/buildCost/prices";
+import { PRICES_AS_OF, type L } from "@/lib/buildCost/prices";
 import { formatNumber } from "@/lib/format";
 import { STYLES } from "@/lib/vocab";
 import { track } from "@/lib/track";
@@ -579,11 +579,6 @@ function ResultView({ input, result, usd, locale, currency, plans, phone, bot, s
         <summary className="min-h-8 cursor-pointer content-center font-semibold text-ink">{t("sources")}</summary>
         <p className="mt-3">{t("asOf", { date: tr(PRICES_AS_OF), rate: formatNumber(usd.rate), rateDate: usd.date })}</p>
         <p className="mt-2">{t("note")}</p>
-        <ul className="mt-3 grid gap-1.5">
-          {SOURCES.map((source) => (
-            <li key={source.url}><a className="underline decoration-line underline-offset-4 hover:text-ink" href={source.url} target="_blank" rel="noopener noreferrer">{tr(source.label)}</a></li>
-          ))}
-        </ul>
       </details>
     </div>
   );
