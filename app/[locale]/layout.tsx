@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Lato, Marcellus } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,22 +8,20 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { Header } from "@/components/Header";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
-import { preconnect } from "react-dom";
+import { preconnect, preload } from "react-dom";
 import { Analytics } from "@/components/Analytics";
 import { Track } from "@/components/Track";
 import "../globals.css";
 import "../reference-home.css";
+import "../fonts.css";
 
-// Cyrillic subsets matter here: the site is fully bilingual (uz / ru).
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["500", "600"],
-});
-
-const lato = Lato({ variable: "--font-lato", weight: ["400", "700", "900"], subsets: ["latin"], display: "swap" });
-const marcellus = Marcellus({ variable: "--font-marcellus", weight: "400", subsets: ["latin"], display: "swap" });
+// The fonts live in /public/fonts (app/fonts.css), not on Google: a build that can't reach
+// fonts.googleapis.com used to fail (2026-12-03). Uzbek pages use Lato + Marcellus; Russian
+// pages need Cyrillic, so they use Inter + Cormorant Garamond.
+const FONT_FILES = {
+  uz: ["lato-8e451580", "lato-345c85a4", "lato-9be384ea", "marcellus-ec2f4458"],
+  ru: ["inter-83afe278", "inter-9c72aa0f", "cormorant-01e4147c", "cormorant-b0947914"],
+} as const;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -70,11 +67,13 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   // Every photo comes from Sanity's CDN — open that connection early.
   preconnect("https://cdn.sanity.io");
+  // Fetch this language's fonts at once, as next/font did.
+  for (const file of FONT_FILES[locale === "ru" ? "ru" : "uz"]) preload(`/fonts/${file}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
   return (
     // data-scroll-behavior: the page scrolls smoothly for in-page links, but a
     // page change jumps straight to the top (Next 16 no longer does this on its own).
-    <html lang={locale} data-scroll-behavior="smooth" className={`${locale === "uz" ? `${lato.variable} ${marcellus.variable}` : `${inter.variable} ${cormorant.variable}`}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={locale === "ru" ? "fonts-cyrillic" : "fonts-latin"}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider messages={messages}>
           <Header />
