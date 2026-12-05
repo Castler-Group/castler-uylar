@@ -15,6 +15,7 @@ import { PageHeader, SectionTitle } from "@/components/PageHeader";
 import { routing, type Locale } from "@/i18n/routing";
 import { formatNumber, formatUsd } from "@/lib/format";
 import { DEFAULT_PACKAGE, packagePrices } from "@/lib/packages";
+import { authorForPlan } from "@/lib/authors";
 import { getHouse, getHouses, getSettings, toSummary, type House } from "@/lib/houses";
 import { pageMetadata, breadcrumbLd, faqLd, houseAlt, planAlt, houseDescription, houseFaq, houseKind, houseMetaTitle, houseSlug, houseSummary, houseTitle, houseUrlPath, productLd } from "@/lib/seo";
 import { STYLES } from "@/lib/vocab";
@@ -74,7 +75,7 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
   if (!house) notFound();
   if (decodeURIComponent(code) !== houseSlug(house, locale)) permanentRedirect(houseUrlPath(house, locale));
 
-  const [t, common, pk, nav, browse, settings, all] = await Promise.all([
+  const [t, common, pk, nav, browse, settings, all, author] = await Promise.all([
     getTranslations("house"),
     getTranslations("common"),
     getTranslations("packages"),
@@ -82,6 +83,8 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
     getTranslations("browse"),
     getSettings(locale),
     getHouses(locale),
+    // A partner architect's plan names its author (Castler's own plans name no one).
+    authorForPlan(house.code),
   ]);
   const fmt = formatNumber;
   const calc = await getTranslations("calc");
@@ -164,6 +167,11 @@ export default async function HousePage({ params }: { params: Promise<{ locale: 
             <aside className="min-w-0">
               <h1 className="font-display text-[clamp(1.5rem,2vw,1.85rem)] leading-[1.15]">{houseTitle(summary, locale)}</h1>
               <p className="mt-2 text-sm text-ink-soft">№ {house.code} · {kind}</p>
+              {author && (
+                <p className="mt-1 text-xs text-ink-soft">
+                  {t("author", { name: author })} · {t("checkedByCastler")}
+                </p>
+              )}
               <p className="mt-1 text-sm font-bold">{quick.join(" · ")}</p>
               {house.isSample && <p className="mt-3 rounded-md border border-gold/30 bg-gold/10 p-3 text-sm">{t("sampleNotice")}</p>}
               <div className="mt-5 border-t border-dashed border-line pt-4">

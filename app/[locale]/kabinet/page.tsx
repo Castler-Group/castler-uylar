@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { currentCustomer, customerOrders, planDocuments, type PlanDocument } from "@/lib/account";
 import { plansSections, prettyPhone, type Order } from "@/lib/accountRules";
+import { isAuthor } from "@/lib/authors";
 import { db } from "@/lib/db";
 import { formatNumber } from "@/lib/format";
 import { getHouse, getSettings } from "@/lib/houses";
@@ -53,7 +54,7 @@ export default async function KabinetPage({ params }: Props) {
     );
   }
 
-  const orders = await customerOrders(customer);
+  const [orders, author, authorT] = await Promise.all([customerOrders(customer), isAuthor(customer.id), getTranslations("author")]);
   const requests = orders.filter((o) => o.status !== "paid");
   // One card per bought plan, with its biggest set (a later upgrade adds to an earlier purchase).
   const paidByPlan = new Map<number, Order>();
@@ -78,7 +79,14 @@ export default async function KabinetPage({ params }: Props) {
             <p className="text-xl font-black">{customer.name ? t("hello", { name: customer.name }) : t("helloNoName")}</p>
             {customer.phone && <p className="mt-0.5 text-sm text-ink-soft tabular-nums">{prettyPhone(customer.phone)}</p>}
           </div>
-          <SignOutButton />
+          <div className="flex flex-wrap items-center gap-3">
+            {author && (
+              <Link href="/kabinet/muallif" className="btn bg-accent px-4 py-2.5 text-sm font-black text-[#21150e] hover:bg-accent-hover">
+                {authorT("cabinetLink")} →
+              </Link>
+            )}
+            <SignOutButton />
+          </div>
         </section>
 
         <section>

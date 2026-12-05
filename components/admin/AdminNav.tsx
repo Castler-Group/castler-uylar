@@ -9,6 +9,7 @@ export function AdminNav() {
     { href: "/admin", label: "Loyihalar", active: pathname === "/admin" || pathname.startsWith("/admin/uylar") },
     { href: "/admin/buyurtmalar", label: "Buyurtmalar", active: pathname.startsWith("/admin/buyurtmalar") },
     { href: "/admin/hujjatlar", label: "Hujjatlar", active: pathname.startsWith("/admin/hujjatlar") },
+    { href: "/admin/arxitektorlar", label: "Arxitektorlar", active: pathname.startsWith("/admin/arxitektorlar") },
     { href: "/admin/sozlamalar", label: "Sozlamalar", active: pathname.startsWith("/admin/sozlamalar") },
   ];
   return (
